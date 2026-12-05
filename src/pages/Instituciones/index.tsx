@@ -91,7 +91,7 @@ const Instituciones = () => {
       ) : (
         <Card sx={{ overflow: 'hidden' }}>
           {isLoading ? (
-            <FilasSkeleton columnas={5} avatar={false} />
+            <FilasSkeleton columnas={6} avatar={false} />
           ) : instituciones.length === 0 ? (
             searchD ? (
               <EstadoVacio titulo={`No encontramos instituciones con “${searchD}”`} texto="Revisá cómo está escrito."
@@ -108,6 +108,7 @@ const Instituciones = () => {
                     <TableCell>País</TableCell>
                     <TableCell>Provincia</TableCell>
                     <TableCell>Ciudad</TableCell>
+                    <TableCell>Contacto</TableCell>
                     <TableCell />
                   </TableRow>
                 </TableHead>
@@ -121,6 +122,18 @@ const Instituciones = () => {
                       <TableCell>{paises.find((p) => p.idPais === i.idPais)?.pais ?? '—'}</TableCell>
                       <TableCell>{provincias.find((p) => p.idProvincia === i.idProvincia)?.provincia ?? '—'}</TableCell>
                       <TableCell>{ciudades.find((c) => c.idCiudad === i.idCiudad && (c.idProvincia === undefined || c.idProvincia === i.idProvincia))?.ciudad ?? '—'}</TableCell>
+                      <TableCell>
+                        {i.personaContacto || i.email || i.telefono ? (
+                          <>
+                            <Typography sx={{ fontSize: 14 }}>{i.personaContacto ?? '—'}</Typography>
+                            <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+                              {[i.email, i.telefono].filter(Boolean).join(' · ')}
+                            </Typography>
+                          </>
+                        ) : (
+                          <Typography sx={{ fontSize: 13, color: colorTokens.text.muted }}>Sin cargar</Typography>
+                        )}
+                      </TableCell>
                       <TableCell align="right" sx={{ whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
                         {isEditor ? (
                           <>

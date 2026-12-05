@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Box, Button, Card, Chip, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { Box, Button, Card, Chip, Divider, Link, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { useNavigate, useParams } from 'react-router';
 import EncabezadoPagina from '../../components/EncabezadoPagina';
 import CeldaPersona from '../../components/CeldaPersona';
 import AvisoSoloLectura from '../../components/AvisoSoloLectura';
+import Dato, { GrillaDatos } from '../../components/Dato';
 import { CargandoDetalle, EstadoError, EstadoVacio } from '../../components/Estados';
 import DialogoInstitucion from './DialogoInstitucion';
 import { useInstitucion, usePasajerosInstitucion } from '../../lib/hooks/useInstituciones';
@@ -44,6 +45,17 @@ const DetalleInstitucion = () => {
           </Box>
           {isEditor && <Button variant="contained" onClick={() => setEditando(true)}>Editar</Button>}
         </Stack>
+        <Divider sx={{ my: 3 }} />
+        <GrillaDatos columnas={4}>
+          <Dato label="Persona de contacto">{institucion.personaContacto}</Dato>
+          <Dato label="Dirección">{institucion.direccion}</Dato>
+          <Dato label="Email">
+            {institucion.email && <Link href={`mailto:${institucion.email}`}>{institucion.email}</Link>}
+          </Dato>
+          <Dato label="Teléfono">
+            {institucion.telefono && <Link href={`tel:${institucion.telefono.replace(/[^\d+]/g, '')}`}>{institucion.telefono}</Link>}
+          </Dato>
+        </GrillaDatos>
       </Card>
 
       <Card sx={{ overflow: 'hidden' }}>

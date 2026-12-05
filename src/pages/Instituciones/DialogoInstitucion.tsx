@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Box, Button } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import DialogoBase from '../../components/DialogoBase';
 import { CampoAutocomplete, CampoTexto, requerido } from '../../components/form/Campos';
@@ -9,8 +9,30 @@ import { useViewContext } from '../../lib/hooks/contextHooks/useViewContext';
 import { IInstitucionResponse } from '../../lib/responses/instituciones';
 import { mensajeDeError } from '../../lib/utils/errors';
 
-type Form = { institucion: string; idPais: number | string; idProvincia: number | string; idCiudad: number | string };
+type Form = {
+  institucion: string;
+  idPais: number | string;
+  idProvincia: number | string;
+  idCiudad: number | string;
+  personaContacto: string;
+  direccion: string;
+  email: string;
+  telefono: string;
+};
 type Props = { open: boolean; onClose: () => void; institucion?: IInstitucionResponse | null };
+
+const VACIO: Form = { institucion: '', idPais: '', idProvincia: '', idCiudad: '', personaContacto: '', direccion: '', email: '', telefono: '' };
+
+// Mismas reglas que el backend; los campos de contacto son opcionales (pattern no valida vacíos)
+const EMAIL = { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'El email no es válido.' };
+const TELEFONO = {
+  value: /^\+?(?=(?:\D*\d){6})[\d\s()-]+$/,
+  message: 'Al menos 6 números. Podés usar espacios, guiones, paréntesis y + al inicio.',
+};
+const hasta = (n: number) => ({ value: n, message: `Hasta ${n} caracteres.` });
+
+/** Texto vacío → null, para que el backend borre el dato */
+const opcional = (valor: string) => valor.trim() || null;
 
 /** I3 Nueva institución (y edición) */
 const DialogoInstitucion = ({ open, onClose, institucion }: Props) => {
@@ -21,16 +43,23 @@ const DialogoInstitucion = ({ open, onClose, institucion }: Props) => {
   const crear = useCrearInstitucion();
   const editar = useEditarInstitucion();
   const argentina = paises.find((p) => p.pais.toLowerCase() === 'argentina')?.idPais ?? '';
-  const { control, handleSubmit, reset, watch, setValue } = useForm<Form>({
-    defaultValues: { institucion: '', idPais: '', idProvincia: '', idCiudad: '' },
-  });
+  const { control, handleSubmit, reset, watch, setValue } = useForm<Form>({ defaultValues: VACIO });
 
   useEffect(() => {
     if (!open) return;
     reset(
       institucion
-        ? { institucion: institucion.institucion, idPais: institucion.idPais, idProvincia: institucion.idProvincia, idCiudad: institucion.idCiudad }
-        : { institucion: '', idPais: argentina, idProvincia: '', idCiudad: '' },
+        ? {
+            institucion: institucion.institucion,
+            idPais: institucion.idPais,
+            idProvincia: institucion.idProvincia,
+            idCiudad: institucion.idCiudad,
+            personaContacto: institucion.personaContacto ?? '',
+            direccion: institucion.direccion ?? '',
+            email: institucion.email ?? '',
+            telefono: institucion.telefono ?? '',
+          }
+        : { ...VACIO, idPais: argentina },
     );
   }, [open, institucion, reset, argentina]);
 
@@ -49,6 +78,10 @@ const DialogoInstitucion = ({ open, onClose, institucion }: Props) => {
       idPais: Number(f.idPais),
       idProvincia: Number(f.idProvincia),
       idCiudad: Number(f.idCiudad),
+      personaContacto: opcional(f.personaContacto),
+      direccion: opcional(f.direccion),
+      email: opcional(f.email),
+      telefono: opcional(f.telefono),
     };
     const opciones = {
       onSuccess: () => {
@@ -85,6 +118,20 @@ const DialogoInstitucion = ({ open, onClose, institucion }: Props) => {
           onCambio={() => setValue('idCiudad', '')} />
         <CampoAutocomplete control={control} name="idCiudad" label="Ciudad" required placeholder="Elegí la ciudad"
           helperText="Elegí primero la provincia." disabled={!idProvincia} opciones={opcionesCiudades} rules={{ required: requerido }} />
+      </Box>
+      <Typography sx={{ fontSize: 14, fontWeight: 600, mt: 1 }}>
+        Contacto{' '}
+        <Typography component="span" sx={{ fontSize: 13, fontWeight: 400, color: 'text.secondary' }}>(opcional)</Typography>
+      </Typography>
+      <CampoTexto control={control} name="personaContacto" label="Persona de contacto" placeholder="Ej.: María Pérez, secretaria"
+        rules={{ maxLength: hasta(100) }} />
+      <CampoTexto control={control} name="direccion" label="Dirección" placeholder="Ej.: Av. Sarmiento 450"
+        rules={{ maxLength: hasta(150) }} />
+      <Box sx={{ display: 'grid', gap: 2.5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+        <CampoTexto control={control} name="email" label="Email" type="email" placeholder="Ej.: secretaria@colegio.edu.ar"
+          rules={{ pattern: EMAIL, maxLength: hasta(120) }} />
+        <CampoTexto control={control} name="telefono" label="Teléfono" type="tel" placeholder="Ej.: 0381 421-1234"
+          rules={{ pattern: TELEFONO, maxLength: hasta(30) }} />
       </Box>
     </DialogoBase>
   );

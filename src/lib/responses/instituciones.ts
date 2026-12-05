@@ -7,6 +7,11 @@ export interface IInstitucionResponse {
   idProvincia: number;
   idPais: number;
   institucion: string;
+  /** Datos de contacto: opcionales, null si no se cargaron */
+  personaContacto: string | null;
+  direccion: string | null;
+  email: string | null;
+  telefono: string | null;
   estado: Estado;
 }
 

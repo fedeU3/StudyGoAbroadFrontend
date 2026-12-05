@@ -5,6 +5,11 @@ export interface InstitucionDTO {
   idPais: number;
   idProvincia: number;
   idCiudad: number;
+  /** null borra el dato */
+  personaContacto?: string | null;
+  direccion?: string | null;
+  email?: string | null;
+  telefono?: string | null;
 }
 
 export type UpdateInstitucionDTO = Partial<InstitucionDTO> & { estado?: Estado };
