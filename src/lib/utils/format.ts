@@ -3,7 +3,7 @@ import { SIMBOLO_MONEDA } from '../constants/negocio';
 
 const numero = (valor: string | number | null | undefined) => Number(valor ?? 0);
 
-/** "US$ 1.150" o "US$ 1.150,50": sin decimales si el monto es entero */
+/** "£ 1.150" o "£ 1.150,50": sin decimales si el monto es entero */
 export const formatMonto = (valor: string | number | null | undefined, decimales?: boolean) => {
   const n = numero(valor);
   const conDecimales = decimales ?? !Number.isInteger(n);

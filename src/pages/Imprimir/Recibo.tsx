@@ -3,9 +3,8 @@ import { useParams } from 'react-router';
 import { BarraImpresion, ChipImpreso, Hoja, Membrete, ParDato, TablaImpresa, TituloSeccion } from './comunes';
 import { useRecibo } from '../../lib/hooks/usePagos';
 import { IReciboResponse } from '../../lib/responses/pagos';
-import { NOMBRE_MONEDA } from '../../lib/constants/negocio';
 import { formatDni, formatFecha, formatMonto } from '../../lib/utils/format';
-import { numeroALetras } from '../../lib/utils/numeroALetras';
+import { montoEnLetras } from '../../lib/utils/numeroALetras';
 import { colorTokens } from '../../theme';
 
 const Comprobante = ({ recibo, copia }: { recibo: IReciboResponse; copia: 'ORIGINAL' | 'DUPLICADO' }) => {
@@ -56,7 +55,7 @@ const Comprobante = ({ recibo, copia }: { recibo: IReciboResponse; copia: 'ORIGI
       </Box>
       <Box>
         <ParDato label="La suma de">
-          {numeroALetras(monto)} {NOMBRE_MONEDA} ({formatMonto(monto, true)})
+          {montoEnLetras(monto)} ({formatMonto(monto, true)})
         </ParDato>
         <ParDato label="Medio de pago">{recibo.medioDePago.medioDePago}</ParDato>
       </Box>

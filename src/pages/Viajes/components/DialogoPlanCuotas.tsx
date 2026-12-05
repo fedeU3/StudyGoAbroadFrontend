@@ -10,6 +10,7 @@ import { useViewContext } from '../../../lib/hooks/contextHooks/useViewContext';
 import { ICuotaViajeResponse } from '../../../lib/responses/cuotas';
 import { esMontoValido, formatMonto, montoAInput, montoAString } from '../../../lib/utils/format';
 import { mensajeDeError } from '../../../lib/utils/errors';
+import { SIMBOLO_MONEDA } from '../../../lib/constants/negocio';
 import { colorTokens } from '../../../theme';
 
 type Fila = { idCuota?: number; fechaVencimiento: string; monto: string };
@@ -123,9 +124,9 @@ const DialogoPlanCuotas = ({ open, onClose, idViaje, titulo, montoTotal, cuotas 
           </Typography>
         </Box>
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(4, 1fr)' } }}>
-          <TextField label="Monto cuota 1 (US$)" value={gen.primera} onChange={(e) => setGen((g) => ({ ...g, primera: e.target.value }))} slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: 'decimal' } }} />
+          <TextField label={`Monto cuota 1 (${SIMBOLO_MONEDA})`} value={gen.primera} onChange={(e) => setGen((g) => ({ ...g, primera: e.target.value }))} slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: 'decimal' } }} />
           <TextField label="Cuotas restantes" type="number" value={gen.restantes} onChange={(e) => setGen((g) => ({ ...g, restantes: e.target.value }))} slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: 0, max: 59 } }} />
-          <TextField label="Monto de cada una (US$)" value={restantesNum > 0 && primeraNum ? montoAInput(cadaUna) : ''} disabled slotProps={{ inputLabel: { shrink: true } }} />
+          <TextField label={`Monto de cada una (${SIMBOLO_MONEDA})`} value={restantesNum > 0 && primeraNum ? montoAInput(cadaUna) : ''} disabled slotProps={{ inputLabel: { shrink: true } }} />
           <DatePicker label="Primer vencimiento" format="DD/MM/YYYY" value={gen.vto ? dayjs(gen.vto) : null}
             onChange={(d) => setGen((g) => ({ ...g, vto: d && d.isValid() ? d.format('YYYY-MM-DD') : '' }))}
             slotProps={{ textField: { fullWidth: true, InputLabelProps: { shrink: true } } }} />
@@ -152,7 +153,7 @@ const DialogoPlanCuotas = ({ open, onClose, idViaje, titulo, montoTotal, cuotas 
                 slotProps={{ textField: { fullWidth: true, InputLabelProps: { shrink: true }, error: intentado && !f.fechaVencimiento } }} />
             </Box>
             <Box flex={1}>
-              <TextField label="Monto (US$)" required value={f.monto} onChange={(e) => cambiar(i, 'monto', e.target.value)}
+              <TextField label={`Monto (${SIMBOLO_MONEDA})`} required value={f.monto} onChange={(e) => cambiar(i, 'monto', e.target.value)}
                 error={intentado && !esMontoValido(f.monto)} slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: 'decimal' } }} />
             </Box>
             <IconButton sx={{ mt: 0.75 }} onClick={() => setFilas((fs) => fs.filter((_, j) => j !== i))} aria-label="Quitar cuota">
