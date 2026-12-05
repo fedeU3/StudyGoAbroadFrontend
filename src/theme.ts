@@ -1,78 +1,71 @@
 // ═══════════════════════════════════════════════════════════════
-//  CLERKIVA · src/theme.ts — Estilo "Slate Ops"
+//  StudyGoAbroad · src/theme.ts
 //
-//  ✏️  PARA CAMBIAR COLORES: modificá SOLO la sección "TOKENS"
-//      al inicio de este archivo. El resto se actualiza solo.
+//  Tokens tomados del Figma "StudyGoAbroad — Preview" (página Componentes).
+//  PARA CAMBIAR COLORES: modificá SOLO la sección "TOKENS".
 // ═══════════════════════════════════════════════════════════════
 
-import { createTheme } from "@mui/material/styles";
+import { createTheme } from '@mui/material/styles';
+import type {} from '@mui/x-date-pickers/themeAugmentation';
 
 // ───────────────────────────────────────────────────────────────
 //  TOKENS DE COLOR
-//  Editá estos valores para cambiar la apariencia de toda la app
 // ───────────────────────────────────────────────────────────────
 
 export const colorTokens = {
-
-  // ── SIDEBAR ────────────────────────────────────────────────
+  // ── SIDEBAR / APPBAR (azul institucional) ──────────────────
   sidebar: {
-    background: '#0F172A',   // fondo del drawer/sidebar
-    activeItem: '#1E293B',   // fondo del ítem activo
-    activeAccent: '#4F46E5',   // borde izquierdo del ítem activo
-    text: '#FFFFFF',   // texto/íconos inactivos
-    textActive: '#FFFFFF',   // texto/íconos activos
-    textHover: '#FFFFFF',   // texto/íconos en hover
-    itemHoverBg: '#1E293B',   // fondo en hover
-    logo: '#4F46E5',   // color del logo/brand
-    divider: '#1E293B',   // borde derecho del sidebar
-    border: '#1E293B',   // borde separador lateral
+    background: '#0D2B5E',
+    activeItem: '#1C3F7E',
+    activeAccent: '#F49B2C', // borde izquierdo del ítem activo (naranja del logo)
+    text: '#FFFFFF',
+    itemHoverBg: '#1C3F7E',
+    border: '#1C3F7E',
+    userText: '#CBD5E1',
+    outlinedBorder: '#475569',
   },
 
-  // ── TOPBAR / APPBAR ────────────────────────────────────────
-  topbar: {
-    background: '#FFFFFF',
-    border: '#E2E8F0',
-    text: '#64748B',
-    badgeBg: '#EEF2FF',
-    badgeText: '#4F46E5',
+  // ── ACENTO (naranja del logo) ──────────────────────────────
+  accent: {
+    main: '#F49B2C',
   },
 
   // ── PÁGINA ─────────────────────────────────────────────────
   page: {
-    background: '#F8FAFC',   // fondo global (reemplaza #F0F1F3)
-    surface: '#FFFFFF',   // cards, paper, drawer
+    background: '#F8FAFC',
+    surface: '#FFFFFF',
     border: '#E2E8F0',
     borderLight: '#F1F5F9',
   },
 
   // ── TEXTO ──────────────────────────────────────────────────
   text: {
-    primary: '#1E293B',   // reemplaza #5D6679
+    primary: '#1E293B',
     secondary: '#64748B',
     muted: '#94A3B8',
     disabled: '#CBD5E1',
+    strong: '#475569',
     onDark: '#FFFFFF',
   },
 
-  // ── PRIMARY — acciones principales ────────────────────────
+  // ── PRIMARY ────────────────────────────────────────────────
   primary: {
-    main: '#4F46E5',   // reemplaza #1366D9
-    dark: '#4338CA',
-    light: '#EEF2FF',
-    mid: '#C7D2FE',
+    main: '#1A4DA1',
+    dark: '#153F85',
+    light: '#E8EEF8',
+    mid: '#B9CBEA',
     contrast: '#FFFFFF',
   },
 
-  // ── SUCCESS — ingresos, ventas, caja abierta ───────────────
   success: {
     main: '#16A34A',
     dark: '#15803D',
     light: '#DCFCE7',
     mid: '#86EFAC',
+    bright: '#4ADE80',
     contrast: '#FFFFFF',
   },
 
-  // ── ERROR — caja cerrada, stock 0, faltantes ──────────────
   error: {
     main: '#DC2626',
     dark: '#B91C1C',
@@ -81,16 +74,16 @@ export const colorTokens = {
     contrast: '#FFFFFF',
   },
 
-  // ── WARNING — stock bajo, alertas ─────────────────────────
   warning: {
     main: '#D97706',
     dark: '#B45309',
+    darker: '#92400E',
     light: '#FEF3C7',
+    lighter: '#FFFBEB',
     mid: '#FDE68A',
     contrast: '#FFFFFF',
   },
 
-  // ── INFO — efectivo en caja, datos generales ──────────────
   info: {
     main: '#0284C7',
     dark: '#0369A1',
@@ -99,7 +92,6 @@ export const colorTokens = {
     contrast: '#FFFFFF',
   },
 
-  // ── GRISES ────────────────────────────────────────────────
   grey: {
     50: '#F8FAFC',
     100: '#F1F5F9',
@@ -112,52 +104,6 @@ export const colorTokens = {
     800: '#1E293B',
     900: '#0F172A',
   },
-
-} as const;
-
-// ───────────────────────────────────────────────────────────────
-//  TOKENS SEMÁNTICOS DE NEGOCIO
-//  Usá estos en los componentes para colorear por estado/tipo
-// ───────────────────────────────────────────────────────────────
-
-export const semanticTokens = {
-
-  // Estados del negocio
-  business: {
-    cajaAbierta: colorTokens.success.main,
-    cajaCerrada: colorTokens.error.main,
-    stockCritico: colorTokens.error.main,
-    stockBajo: colorTokens.warning.main,
-    stockOk: colorTokens.text.primary,
-    ingreso: colorTokens.success.main,
-    retiro: colorTokens.warning.main,
-    egreso: colorTokens.error.main,
-  },
-
-  // Chips de tipo de movimiento en tablas
-  chips: {
-    ingreso: { bg: colorTokens.success.light, text: colorTokens.success.main },
-    retiro: { bg: colorTokens.warning.light, text: colorTokens.warning.main },
-    egreso: { bg: colorTokens.error.light, text: colorTokens.error.main },
-    info: { bg: colorTokens.info.light, text: colorTokens.info.main },
-    primary: { bg: colorTokens.primary.light, text: colorTokens.primary.main },
-  },
-
-  // Cards de resumen (Apertura y cierre)
-  summaryCards: {
-    ventas: { borderColor: colorTokens.primary.main, bg: colorTokens.primary.light },
-    efectivo: { borderColor: colorTokens.info.main, bg: colorTokens.info.light },
-    retiros: { borderColor: colorTokens.warning.main, bg: colorTokens.warning.light },
-    error: { borderColor: colorTokens.error.main, bg: colorTokens.error.light },
-  },
-
-  // Celdas de stock en tablas
-  stockCell: {
-    critical: { bg: colorTokens.error.light, text: colorTokens.error.main },
-    low: { bg: colorTokens.warning.light, text: colorTokens.warning.main },
-    ok: { bg: 'transparent', text: colorTokens.text.primary },
-  },
-
 } as const;
 
 // ───────────────────────────────────────────────────────────────
@@ -173,38 +119,32 @@ export const shapeTokens = {
 } as const;
 
 // La fuente se descarga en index.html (Google Fonts).
-// Si cambiás la familia acá, actualizá también ese <link>.
 export const typographyTokens = {
   fontFamily: '"Inter", system-ui, sans-serif',
-  fontFamilyMono: '"DM Mono", "JetBrains Mono", monospace',
 } as const;
 
-// ✏️  ESCALA DE TAMAÑOS — los únicos 6 tamaños permitidos en la app
 export const fontSizeTokens = {
-  xs: '0.75rem',   // 12px — ayudas, chips, fechas, encabezados de tabla, tooltips
-  md: '0.875rem',  // 14px — texto normal, celdas, botones, inputs, menús
-  lg: '1rem',      // 16px — título de card / diálogo
-  xl: '1.25rem',   // 20px — título de sección
-  '2xl': '1.5rem',    // 24px — título de página
-  '3xl': '2rem',      // 32px — números grandes (KPI, totales)
+  xs: '0.75rem', // 12px — ayudas, chips, encabezados de tabla, etiquetas de datos
+  sm: '0.8125rem', // 13px — leyendas
+  md: '0.875rem', // 14px — texto normal, celdas, botones, inputs
+  lg: '1rem', // 16px — título de card / diálogo
+  xl: '1.25rem', // 20px — título de sección
+  '2xl': '1.5rem', // 24px — título de página
+  '3xl': '2rem', // 32px — números grandes
 } as const;
 
-// ✏️  PESOS — los únicos 4 grosores permitidos en la app
 export const fontWeightTokens = {
-  regular: 400,   // párrafos, texto largo
-  medium: 500,   // celdas, labels, menú
-  semibold: 600,   // títulos, botones, chips
-  bold: 700,   // título de página, números grandes
+  regular: 400,
+  medium: 500,
+  semibold: 600,
+  bold: 700,
 } as const;
 
 // ───────────────────────────────────────────────────────────────
 //  MUI THEME — consume los tokens de arriba
-//  NO edites esta sección para cambiar colores.
-//  Editá los tokens de arriba y los cambios se propagan solos.
 // ───────────────────────────────────────────────────────────────
 
 const theme = createTheme({
-
   palette: {
     mode: 'light',
     primary: {
@@ -243,6 +183,7 @@ const theme = createTheme({
       light: colorTokens.info.light,
       contrastText: colorTokens.info.contrast,
     },
+    grey: colorTokens.grey,
     background: {
       default: colorTokens.page.background,
       paper: colorTokens.page.surface,
@@ -261,26 +202,33 @@ const theme = createTheme({
     fontWeightRegular: fontWeightTokens.regular,
     fontWeightMedium: fontWeightTokens.medium,
     fontWeightBold: fontWeightTokens.bold,
-    h1: { fontSize: fontSizeTokens['3xl'], fontWeight: fontWeightTokens.bold, letterSpacing: '-0.02em' },
-    h2: { fontSize: fontSizeTokens['2xl'], fontWeight: fontWeightTokens.bold, letterSpacing: '-0.015em' },
-    h3: { fontSize: fontSizeTokens.xl, fontWeight: fontWeightTokens.semibold, letterSpacing: '-0.01em' },
-    h4: { fontSize: fontSizeTokens.lg, fontWeight: fontWeightTokens.semibold },
-    h5: { fontSize: fontSizeTokens.lg, fontWeight: fontWeightTokens.semibold },
-    h6: { fontSize: fontSizeTokens.md, fontWeight: fontWeightTokens.semibold },
-    subtitle1: { fontSize: fontSizeTokens.lg, fontWeight: fontWeightTokens.medium },
+    // h1: título del login / bienvenida (32 Bold)
+    h1: { fontSize: fontSizeTokens['3xl'], fontWeight: fontWeightTokens.bold, lineHeight: 1.2 },
+    // h2: título de página (24 Bold)
+    h2: { fontSize: fontSizeTokens['2xl'], fontWeight: fontWeightTokens.bold, lineHeight: 1.25 },
+    // h3: título de sección (20 Semi Bold)
+    h3: { fontSize: fontSizeTokens.xl, fontWeight: fontWeightTokens.semibold, lineHeight: 1.2 },
+    // h4: título de card (16 Semi Bold)
+    h4: { fontSize: fontSizeTokens.lg, fontWeight: fontWeightTokens.semibold, lineHeight: 1.2 },
+    h5: { fontSize: fontSizeTokens.lg, fontWeight: fontWeightTokens.bold, lineHeight: 1.2 },
+    h6: { fontSize: fontSizeTokens.md, fontWeight: fontWeightTokens.semibold, lineHeight: 1.2 },
+    subtitle1: { fontSize: fontSizeTokens.lg, fontWeight: fontWeightTokens.regular },
     subtitle2: { fontSize: fontSizeTokens.md, fontWeight: fontWeightTokens.medium },
-    body1: { fontSize: fontSizeTokens.md, lineHeight: 1.6 },
-    body2: { fontSize: fontSizeTokens.md, lineHeight: 1.5 },
+    body1: { fontSize: fontSizeTokens.md, lineHeight: 1.25 },
+    body2: { fontSize: fontSizeTokens.md, lineHeight: 1.25 },
     button: { fontSize: fontSizeTokens.md, fontWeight: fontWeightTokens.semibold },
-    caption: { fontSize: fontSizeTokens.xs },
-    overline: { fontSize: fontSizeTokens.xs, fontWeight: fontWeightTokens.semibold },
+    caption: { fontSize: fontSizeTokens.xs, lineHeight: 1.25 },
+    overline: {
+      fontSize: fontSizeTokens.xs,
+      fontWeight: fontWeightTokens.semibold,
+      lineHeight: 1.25,
+      letterSpacing: '0.05em',
+    },
   },
 
   shape: { borderRadius: 8 },
 
   components: {
-
-    // ── CssBaseline — fondo global ─────────────────────────
     MuiCssBaseline: {
       styleOverrides: `
         body { background-color: ${colorTokens.page.background}; }
@@ -291,55 +239,44 @@ const theme = createTheme({
       `,
     },
 
-    // ── MuiDrawer — SIDEBAR OSCURO ─────────────────────────
+    // ── Sidebar ────────────────────────────────────────────
     MuiDrawer: {
       styleOverrides: {
         paper: {
           backgroundColor: colorTokens.sidebar.background,
           color: colorTokens.sidebar.text,
           borderRight: `1px solid ${colorTokens.sidebar.border}`,
+          borderRadius: 0,
         },
       },
     },
-
-    // ── MuiListItemIcon — íconos del sidebar ───────────────
     MuiListItemIcon: {
       styleOverrides: {
-        root: {
-          color: colorTokens.sidebar.text,
-          minWidth: 0,
-        },
+        root: { color: colorTokens.sidebar.text, minWidth: 0 },
       },
     },
-
-    // ── MuiListItemButton — ítems del sidebar ──────────────
     MuiListItemButton: {
       styleOverrides: {
         root: {
           borderRadius: shapeTokens.borderRadiusMd,
           color: colorTokens.sidebar.text,
-          transition: 'all 0.15s ease',
-          '&:hover': {
-            backgroundColor: colorTokens.sidebar.itemHoverBg,
-            color: colorTokens.sidebar.textHover,
-            '& .MuiListItemIcon-root': { color: colorTokens.sidebar.textHover },
-          },
+          padding: '10px 12px',
+          gap: '14px',
+          minHeight: 40,
+          borderLeft: '3px solid transparent',
+          '&:hover': { backgroundColor: colorTokens.sidebar.itemHoverBg },
           '&.Mui-selected': {
             backgroundColor: colorTokens.sidebar.activeItem,
-            color: colorTokens.sidebar.textActive,
             borderLeft: `3px solid ${colorTokens.sidebar.activeAccent}`,
-            '& .MuiListItemIcon-root': { color: colorTokens.sidebar.textActive },
-            '&:hover': {
-              backgroundColor: colorTokens.sidebar.activeItem,
-            },
+            '& .MuiListItemText-primary': { fontWeight: fontWeightTokens.semibold },
+            '&:hover': { backgroundColor: colorTokens.sidebar.activeItem },
           },
         },
       },
     },
-
-    // ── MuiListItemText — texto del sidebar ────────────────
     MuiListItemText: {
       styleOverrides: {
+        root: { margin: 0 },
         primary: {
           fontSize: fontSizeTokens.md,
           fontWeight: fontWeightTokens.medium,
@@ -348,16 +285,13 @@ const theme = createTheme({
       },
     },
 
-    // ── MuiTypography ─────────────────────────────────────
     MuiTypography: {
       styleOverrides: {
-        root: {
-          color: colorTokens.text.primary,
-        },
+        root: { color: colorTokens.text.primary },
       },
     },
 
-    // ── MuiButton ─────────────────────────────────────────
+    // ── Button: Primary / Outlined / Text / Danger ──────────
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
@@ -365,26 +299,26 @@ const theme = createTheme({
           borderRadius: shapeTokens.borderRadiusMd,
           fontWeight: fontWeightTokens.semibold,
           fontSize: fontSizeTokens.md,
+          lineHeight: '17px',
           textTransform: 'none' as const,
-          letterSpacing: '0.01em',
+          whiteSpace: 'nowrap',
           transition: 'all 0.15s ease',
         },
+        startIcon: { marginRight: 8, '& > *:nth-of-type(1)': { fontSize: 18 } },
         containedPrimary: {
           backgroundColor: colorTokens.primary.main,
           color: colorTokens.primary.contrast,
           '&:hover': { backgroundColor: colorTokens.primary.dark },
-        },
-        containedSuccess: {
-          backgroundColor: colorTokens.success.main,
-          '&:hover': { backgroundColor: colorTokens.success.dark },
         },
         containedError: {
           backgroundColor: colorTokens.error.main,
           '&:hover': { backgroundColor: colorTokens.error.dark },
         },
         outlined: {
+          backgroundColor: colorTokens.page.surface,
           borderColor: colorTokens.page.border,
-          color: colorTokens.text.secondary,
+          color: colorTokens.text.strong,
+          padding: '9px 16px',
           '&:hover': {
             backgroundColor: colorTokens.grey[100],
             borderColor: colorTokens.grey[300],
@@ -394,13 +328,13 @@ const theme = createTheme({
           color: colorTokens.text.secondary,
           '&:hover': { backgroundColor: colorTokens.grey[100] },
         },
+        textError: { color: colorTokens.error.main },
         sizeSmall: { padding: '4px 12px', fontSize: fontSizeTokens.xs },
-        sizeMedium: { padding: '7px 16px' },
-        sizeLarge: { padding: '10px 22px', fontSize: fontSizeTokens.lg },
+        sizeMedium: { padding: '9px 16px' },
+        sizeLarge: { padding: '17px 22px', fontSize: fontSizeTokens.md },
       },
     },
 
-    // ── MuiIconButton ─────────────────────────────────────
     MuiIconButton: {
       styleOverrides: {
         root: {
@@ -411,7 +345,6 @@ const theme = createTheme({
       },
     },
 
-    // ── MuiCard ───────────────────────────────────────────
     MuiCard: {
       defaultProps: { elevation: 0 },
       styleOverrides: {
@@ -420,12 +353,10 @@ const theme = createTheme({
           color: colorTokens.text.primary,
           borderRadius: shapeTokens.borderRadiusLg,
           border: `1px solid ${colorTokens.page.border}`,
-          boxShadow: '0px 1px 3px rgba(0, 0, 0, 0.06)',
         },
       },
     },
 
-    // ── MuiAppBar — mismo color que el SIDEBAR ─────────────
     MuiAppBar: {
       defaultProps: { elevation: 0 },
       styleOverrides: {
@@ -437,19 +368,10 @@ const theme = createTheme({
           borderRadius: 0,
           boxShadow: 'none',
           '& .MuiTypography-root': { color: 'inherit' },
-          '& .MuiButton-text, & .MuiButton-outlined': {
-            color: colorTokens.sidebar.text,
-            '&:hover': { backgroundColor: colorTokens.sidebar.itemHoverBg },
-          },
-          '& .MuiButton-outlined': {
-            borderColor: colorTokens.grey[600],
-            '&:hover': { borderColor: colorTokens.grey[500] },
-          },
         },
       },
     },
 
-    // ── MuiPaper ──────────────────────────────────────────
     MuiPaper: {
       defaultProps: { elevation: 0 },
       styleOverrides: {
@@ -461,8 +383,12 @@ const theme = createTheme({
       },
     },
 
-    // ── MuiTextField ──────────────────────────────────────
+    // ── TextField: outlined, 48 px, etiqueta siempre arriba ─
     MuiTextField: {
+      defaultProps: {
+        fullWidth: true,
+        slotProps: { inputLabel: { shrink: true } },
+      },
       styleOverrides: {
         root: {
           backgroundColor: colorTokens.page.surface,
@@ -470,25 +396,47 @@ const theme = createTheme({
           '& .MuiOutlinedInput-root': {
             color: colorTokens.text.primary,
             borderRadius: shapeTokens.borderRadiusMd,
+            fontSize: fontSizeTokens.md,
             '& fieldset': { borderColor: colorTokens.grey[300] },
             '&:hover fieldset': { borderColor: colorTokens.grey[400] },
             '&.Mui-focused fieldset': {
               borderColor: colorTokens.primary.main,
               borderWidth: '2px',
             },
+            '&.Mui-error fieldset': { borderColor: colorTokens.error.main },
           },
+          '& .MuiOutlinedInput-input': { padding: '14px 14px', height: '20px' },
+          '& .MuiInputBase-inputSizeSmall': { padding: '10px 14px' },
           '& .MuiInputLabel-root': {
             color: colorTokens.text.secondary,
-            '&.Mui-focused': { color: colorTokens.primary.main },
+            '&.Mui-focused': { color: colorTokens.primary.main, fontWeight: fontWeightTokens.medium },
+            '&.Mui-error': { color: colorTokens.error.main },
           },
-          '& .MuiOutlinedInput-notchedOutline': {
-            borderColor: colorTokens.grey[300],
+          '& .MuiInputLabel-shrink': { transform: 'translate(14px, -7px) scale(0.857)' },
+          '& .MuiFormHelperText-root': {
+            marginLeft: 0,
+            marginTop: 4,
+            fontSize: fontSizeTokens.xs,
+            color: colorTokens.text.secondary,
+            '&.Mui-error': { color: colorTokens.error.main },
           },
+          '& input::placeholder': { color: colorTokens.text.muted, opacity: 1 },
+          '& .MuiSvgIcon-root': { color: colorTokens.text.secondary },
         },
       },
     },
+    MuiAutocomplete: {
+      styleOverrides: {
+        root: {
+          '& .MuiOutlinedInput-root': { padding: '0 9px 0 0' },
+          '& .MuiOutlinedInput-root .MuiAutocomplete-input': { padding: '14px 14px' },
+        },
+        paper: { boxShadow: '0 8px 24px rgba(0,0,0,0.10)' },
+        option: { fontSize: fontSizeTokens.md },
+        noOptions: { fontSize: fontSizeTokens.md },
+      },
+    },
 
-    // ── MuiCheckbox ───────────────────────────────────────
     MuiCheckbox: {
       styleOverrides: {
         root: {
@@ -497,8 +445,6 @@ const theme = createTheme({
         },
       },
     },
-
-    // ── MuiRadio ──────────────────────────────────────────
     MuiRadio: {
       styleOverrides: {
         root: {
@@ -507,8 +453,13 @@ const theme = createTheme({
         },
       },
     },
+    MuiFormControlLabel: {
+      styleOverrides: {
+        label: { fontSize: fontSizeTokens.md, color: colorTokens.text.primary },
+      },
+    },
 
-    // ── MuiTableHead ──────────────────────────────────────
+    // ── Tablas ─────────────────────────────────────────────
     MuiTableHead: {
       styleOverrides: {
         root: {
@@ -519,38 +470,54 @@ const theme = createTheme({
             fontWeight: fontWeightTokens.semibold,
             textTransform: 'uppercase' as const,
             letterSpacing: '0.05em',
+            lineHeight: '15px',
             borderBottom: `1px solid ${colorTokens.page.border}`,
-            padding: '10px 12px',
+            padding: '10px 16px',
+            whiteSpace: 'nowrap',
           },
         },
       },
     },
-
-    // ── MuiTableRow ───────────────────────────────────────
     MuiTableRow: {
       styleOverrides: {
         root: {
-          '&:hover': { backgroundColor: colorTokens.grey[100] },
-          '& .MuiTableCell-root': {
+          '&.MuiTableRow-hover:hover': { backgroundColor: colorTokens.grey[50] },
+          '& .MuiTableCell-body': {
             borderBottom: `1px solid ${colorTokens.page.borderLight}`,
             fontSize: fontSizeTokens.md,
-            padding: '10px 12px',
+            lineHeight: '17px',
+            padding: '12px 16px',
             color: colorTokens.text.primary,
           },
-          '&:last-child .MuiTableCell-root': { borderBottom: 'none' },
+          '&:last-child .MuiTableCell-body': { borderBottom: 'none' },
         },
       },
     },
+    MuiTablePagination: {
+      styleOverrides: {
+        root: { border: 'none', color: colorTokens.text.secondary },
+        toolbar: { paddingLeft: 0, minHeight: 40 },
+        selectLabel: { fontSize: fontSizeTokens.md, color: colorTokens.text.secondary },
+        displayedRows: { fontSize: fontSizeTokens.md, color: colorTokens.text.secondary },
+        select: { fontSize: fontSizeTokens.md },
+      },
+    },
 
-    // ── MuiChip ───────────────────────────────────────────
+    // ── Chip: Success / Warning / Error / Info / Primary / Neutral
     MuiChip: {
+      defaultProps: { size: 'small' },
       styleOverrides: {
         root: {
           borderRadius: shapeTokens.borderRadiusPill,
           fontSize: fontSizeTokens.xs,
           fontWeight: fontWeightTokens.semibold,
-          height: '22px',
+          height: '21px',
+          border: 'none',
+          backgroundColor: colorTokens.grey[100],
+          color: colorTokens.text.strong,
         },
+        label: { padding: '0 10px', lineHeight: '15px' },
+        labelSmall: { padding: '0 10px' },
         colorSuccess: { backgroundColor: colorTokens.success.light, color: colorTokens.success.main },
         colorError: { backgroundColor: colorTokens.error.light, color: colorTokens.error.main },
         colorWarning: { backgroundColor: colorTokens.warning.light, color: colorTokens.warning.main },
@@ -559,15 +526,21 @@ const theme = createTheme({
       },
     },
 
-    // ── MuiAlert ──────────────────────────────────────────
+    // ── Alert: fondo claro + borde, texto 14 Medium ────────
     MuiAlert: {
       styleOverrides: {
         root: {
           borderRadius: shapeTokens.borderRadiusMd,
           fontSize: fontSizeTokens.md,
           fontWeight: fontWeightTokens.medium,
+          lineHeight: '20px',
           border: '1px solid transparent',
+          padding: '12px 16px',
+          alignItems: 'center',
+          gap: 10,
         },
+        icon: { padding: 0, marginRight: 0, opacity: 1, fontSize: 22 },
+        message: { padding: 0 },
         standardSuccess: {
           backgroundColor: colorTokens.success.light,
           color: colorTokens.success.dark,
@@ -592,30 +565,34 @@ const theme = createTheme({
           borderColor: colorTokens.info.mid,
           '& .MuiAlert-icon': { color: colorTokens.info.main },
         },
+        filledSuccess: { backgroundColor: colorTokens.success.main },
       },
     },
 
-    // ── MuiDivider ────────────────────────────────────────
     MuiDivider: {
-      styleOverrides: {
-        root: { borderColor: colorTokens.page.border },
-      },
+      styleOverrides: { root: { borderColor: colorTokens.page.border } },
     },
 
-    // ── MuiTooltip ────────────────────────────────────────
     MuiTooltip: {
       styleOverrides: {
         tooltip: {
-          backgroundColor: colorTokens.grey[900],
+          backgroundColor: 'rgba(97, 97, 97, 0.92)',
           color: '#FFFFFF',
-          fontSize: fontSizeTokens.xs,
-          borderRadius: shapeTokens.borderRadiusSm,
-          padding: '5px 10px',
+          fontSize: '0.6875rem',
+          fontWeight: fontWeightTokens.medium,
+          borderRadius: 4,
+          padding: '4px 8px',
         },
       },
     },
 
-    // ── MuiTab / MuiTabs ──────────────────────────────────
+    // ── Tabs ───────────────────────────────────────────────
+    MuiTabs: {
+      styleOverrides: {
+        root: { minHeight: 44, borderBottom: `1px solid ${colorTokens.page.border}` },
+        indicator: { backgroundColor: colorTokens.primary.main, height: '2px' },
+      },
+    },
     MuiTab: {
       styleOverrides: {
         root: {
@@ -623,22 +600,18 @@ const theme = createTheme({
           fontWeight: fontWeightTokens.medium,
           textTransform: 'none' as const,
           color: colorTokens.text.secondary,
-          minHeight: '44px',
+          minHeight: 44,
+          minWidth: 0,
+          padding: '12px 20px',
           '&.Mui-selected': { color: colorTokens.primary.main, fontWeight: fontWeightTokens.semibold },
         },
       },
     },
-    MuiTabs: {
-      styleOverrides: {
-        indicator: { backgroundColor: colorTokens.primary.main, height: '2px' },
-      },
-    },
 
-    // ── MuiMenu / MuiMenuItem ─────────────────────────────
     MuiMenu: {
       styleOverrides: {
         paper: {
-          borderRadius: shapeTokens.borderRadiusMd,
+          borderRadius: 4,
           boxShadow: '0 8px 24px rgba(0,0,0,0.10)',
           border: `1px solid ${colorTokens.page.border}`,
         },
@@ -648,25 +621,24 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           fontSize: fontSizeTokens.md,
-          borderRadius: shapeTokens.borderRadiusSm,
-          margin: '2px 4px',
+          minHeight: 36,
+          padding: '6px 16px',
           color: colorTokens.text.primary,
           '&:hover': { backgroundColor: colorTokens.grey[100] },
           '&.Mui-selected': {
             backgroundColor: colorTokens.primary.light,
-            color: colorTokens.primary.main,
-            fontWeight: fontWeightTokens.semibold,
             '&:hover': { backgroundColor: colorTokens.primary.mid },
           },
         },
       },
     },
 
-    // ── MuiDialog ─────────────────────────────────────────
+    // ── Diálogo: título 16 Bold con borde, acciones a la derecha
     MuiDialog: {
       styleOverrides: {
         paper: {
           borderRadius: shapeTokens.borderRadiusXl,
+          border: 'none',
           boxShadow: '0 24px 64px rgba(0,0,0,0.12)',
         },
       },
@@ -676,56 +648,59 @@ const theme = createTheme({
         root: {
           fontSize: fontSizeTokens.lg,
           fontWeight: fontWeightTokens.bold,
+          lineHeight: '23px',
           color: colorTokens.text.primary,
           borderBottom: `1px solid ${colorTokens.page.border}`,
           padding: '16px 24px',
         },
       },
     },
+    MuiDialogContent: {
+      styleOverrides: { root: { padding: '24px !important' } },
+    },
+    MuiDialogActions: {
+      styleOverrides: { root: { padding: '0 24px 24px', gap: 12, '& > :not(style) ~ :not(style)': { marginLeft: 0 } } },
+    },
 
-    // ── MuiSwitch ─────────────────────────────────────────
     MuiSwitch: {
       styleOverrides: {
         switchBase: {
           '&.Mui-checked': { color: colorTokens.primary.main },
-          '&.Mui-checked + .MuiSwitch-track': {
-            backgroundColor: colorTokens.primary.main,
-          },
+          '&.Mui-checked + .MuiSwitch-track': { backgroundColor: colorTokens.primary.main },
         },
+        track: { backgroundColor: colorTokens.grey[300], opacity: 1 },
       },
     },
 
-    // ── MuiSkeleton ───────────────────────────────────────
     MuiSkeleton: {
-      styleOverrides: {
-        root: { backgroundColor: colorTokens.grey[100] },
-      },
+      defaultProps: { animation: 'wave' },
+      styleOverrides: { root: { backgroundColor: colorTokens.grey[100] } },
     },
 
-    // ── MuiBadge ──────────────────────────────────────────
-    MuiBadge: {
-      styleOverrides: {
-        badge: { fontSize: fontSizeTokens.xs, fontWeight: fontWeightTokens.bold },
-        colorPrimary: { backgroundColor: colorTokens.primary.main },
-        colorError: { backgroundColor: colorTokens.error.main },
-      },
-    },
-
-    // ── MuiSelect ─────────────────────────────────────────
-    MuiSelect: {
-      styleOverrides: {
-        select: { fontSize: fontSizeTokens.md },
-      },
-    },
-
-    // ── MuiLinearProgress ─────────────────────────────────
     MuiLinearProgress: {
       styleOverrides: {
-        root: { borderRadius: '100px', backgroundColor: colorTokens.grey[200] },
+        root: { borderRadius: '100px', backgroundColor: colorTokens.grey[200], height: 8 },
         bar: { borderRadius: '100px' },
       },
     },
 
+    MuiBreadcrumbs: {
+      styleOverrides: {
+        separator: { marginLeft: 8, marginRight: 8, color: colorTokens.text.muted },
+      },
+    },
+
+    MuiSnackbarContent: {
+      styleOverrides: {
+        root: {
+          backgroundColor: colorTokens.grey[800],
+          borderRadius: shapeTokens.borderRadiusMd,
+          fontSize: fontSizeTokens.md,
+          fontWeight: fontWeightTokens.medium,
+          padding: '4px 12px 4px 16px',
+        },
+      },
+    },
   },
 });
 

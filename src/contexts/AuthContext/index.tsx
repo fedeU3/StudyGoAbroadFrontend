@@ -1,73 +1,97 @@
-import React, { useEffect } from 'react'
+import React, { useCallback, useEffect, useState } from 'react';
 import { AxiosError } from 'axios';
-import { useAuth } from '../../lib/hooks/useAuth';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import { LoginDTO } from '../../lib/dto/LoginDTO';
-import { initialContextValue } from './constants/initialValues';
-import { IGetAuthResponse } from '../../lib/responses/getAuth';
-import { SignUpFormType } from '../../lib/types/forms/SignUpForm';
-import { LogInFormType } from '../../lib/types/forms/LoginForm';
+import { LoginDTO } from '../../lib/dto/auth';
+import { IUsuarioResponse } from '../../lib/responses/auth';
+import { httpGETMe, httpPOSTLogin } from '../../lib/services/auth';
+import { useMe } from '../../lib/hooks/useAuth';
+import { ROUTES } from '../../lib/constants/routes';
+import { EVENTO_SESION_EXPIRADA } from '../../lib/constants/eventos';
 
 export interface AuthContextType {
-  user?: IGetAuthResponse;
-  isAdmin?: boolean;
-  login: (data: LogInFormType) => Promise<void>;
-  signUp: (data: SignUpFormType) => Promise<void>;
+  user?: IUsuarioResponse;
+  /** EDITOR puede cargar, editar y dar de baja. LECTOR solo consulta. */
+  isEditor: boolean;
+  hasToken: boolean;
+  isLoadingUser: boolean;
+  /** Error de /auth/me que no es 401 (por ejemplo, el backend no responde) */
+  errorUser?: AxiosError | null;
+  reintentarUser: () => void;
+  login: (data: LoginDTO) => Promise<void>;
   logout: () => void;
-  isLoggingIn: boolean;
-  loginError: AxiosError<{ message?: string }> | null;
 }
 
+export const AuthContext = React.createContext<AuthContextType>({
+  isEditor: false,
+  hasToken: false,
+  isLoadingUser: false,
+  reintentarUser: () => {},
+  login: async () => {},
+  logout: () => {},
+});
 
-export const AuthContext = React.createContext<AuthContextType>(initialContextValue);
-
-type AuthProviderProps = {
-  children: React.ReactNode;
-}
-const AuthProvider: React.FC<AuthProviderProps> = ({
-  children
-}) => {
+const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const navigate = useNavigate();
-  const {
-    error,
-    user,
-    loginMutation,
-    signUpMutation,
-    invalidateAuth,
-  } = useAuth();
-  const login = async (data: LoginDTO) => {
-    loginMutation.mutate(data);
-  }
-  const signUp = async (data: SignUpFormType) => {
-    signUpMutation.mutate(data);
-  }
-  const logout = () => {
-    invalidateAuth();
-    navigate('/login');
-  }
+  const queryClient = useQueryClient();
+  const [hasToken, setHasToken] = useState(() => !!localStorage.getItem('token'));
+  const { usuario, isLoading, error, refetch } = useMe(hasToken);
 
+  const limpiarSesion = useCallback(() => {
+    localStorage.removeItem('token');
+    setHasToken(false);
+    queryClient.clear();
+  }, [queryClient]);
+
+  // Ante un 401 de cualquier request (lo detecta el interceptor de providers) se cierra la sesión
   useEffect(() => {
-    if (error?.status === 401) {
-      invalidateAuth();
-      navigate('/login');
+    const alExpirar = () => {
+      limpiarSesion();
+      navigate(ROUTES.login.path, { replace: true });
+    };
+    window.addEventListener(EVENTO_SESION_EXPIRADA, alExpirar);
+    return () => window.removeEventListener(EVENTO_SESION_EXPIRADA, alExpirar);
+  }, [limpiarSesion, navigate]);
+
+  // Por si el 401 de /auth/me llegó antes de registrar el listener
+  useEffect(() => {
+    if (error?.response?.status === 401) {
+      limpiarSesion();
+      navigate(ROUTES.login.path, { replace: true });
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [error]);
-  // El backend todavía no maneja roles de administrador
-  const isAdmin = false;
+  }, [error, limpiarSesion, navigate]);
+
+  // POST /auth/login devuelve solo el token: los datos del usuario se piden a /auth/me
+  const login = async (data: LoginDTO) => {
+    const { data: respuesta } = await httpPOSTLogin(data);
+    localStorage.setItem('token', respuesta.token);
+    const me = await httpGETMe();
+    queryClient.setQueryData(['auth', 'me'], me);
+    setHasToken(true);
+    navigate(ROUTES.inicio.path, { replace: true });
+  };
+
+  const logout = () => {
+    limpiarSesion();
+    navigate(ROUTES.login.path, { replace: true });
+  };
+
   return (
-    <AuthContext.Provider value={{
-      user: error?.status === 401 ? undefined : user,
-      isAdmin,
-      login,
-      signUp,
-      logout,
-      isLoggingIn: loginMutation.isPending,
-      loginError: loginMutation.error,
-    }}>
+    <AuthContext.Provider
+      value={{
+        user: hasToken ? usuario : undefined,
+        isEditor: hasToken && usuario?.rol === 'EDITOR',
+        hasToken,
+        isLoadingUser: hasToken && isLoading,
+        errorUser: error?.response?.status === 401 ? null : error,
+        reintentarUser: () => refetch(),
+        login,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
-  )
-}
+  );
+};
 
-export default AuthProvider
+export default AuthProvider;
