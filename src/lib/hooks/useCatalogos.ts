@@ -16,6 +16,7 @@ import {
   httpPATCHAeropuerto,
   httpPOSTAeropuerto,
 } from '../services/catalogos';
+import { AeropuertoDTO } from '../dto/catalogos';
 import { useMutacion } from './useMutacion';
 
 const catalogo = <T>(queryKey: string, queryFn: () => Promise<AxiosResponse<T[]>>) => ({
@@ -61,10 +62,11 @@ export const useAeropuertos = () => {
 };
 
 export const useCrearAeropuerto = () =>
-  useMutacion((aeropuerto: string) => httpPOSTAeropuerto(aeropuerto), [['aeropuertos']]);
+  useMutacion((data: AeropuertoDTO) => httpPOSTAeropuerto(data), [['aeropuertos']]);
 
+// El código y el nombre se muestran en vuelos y viajes, así que también se invalidan
 export const useEditarAeropuerto = () =>
   useMutacion(
-    ({ id, aeropuerto }: { id: number; aeropuerto: string }) => httpPATCHAeropuerto(id, aeropuerto),
-    [['aeropuertos'], ['vuelos']],
+    ({ id, data }: { id: number; data: Partial<AeropuertoDTO> }) => httpPATCHAeropuerto(id, data),
+    [['aeropuertos'], ['vuelos'], ['viajes']],
   );

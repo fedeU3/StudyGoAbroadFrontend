@@ -20,12 +20,13 @@ import { useDebounce } from '../../lib/hooks/useDebounce';
 import { useAuthContext } from '../../lib/hooks/contextHooks/useAuthContext';
 import { IVueloResponse } from '../../lib/responses/vuelos';
 import { formatFechaHora, plural } from '../../lib/utils/format';
-import { codigoAeropuerto, nombreAeropuerto } from '../../lib/utils/viajes';
+import { IAeropuertoResponse } from '../../lib/responses/catalogos';
+import { codigoIATA, etiquetaAeropuerto, nombreAeropuerto } from '../../lib/utils/viajes';
 
-const Aeropuerto = ({ nombre }: { nombre?: string }) => (
+const Aeropuerto = ({ aeropuerto }: { aeropuerto?: IAeropuertoResponse }) => (
   <Box>
-    <Typography sx={{ fontSize: 14, fontWeight: 600 }}>{codigoAeropuerto(nombre)}</Typography>
-    <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{nombreAeropuerto(nombre)}</Typography>
+    <Typography sx={{ fontSize: 14, fontWeight: 600 }}>{codigoIATA(aeropuerto)}</Typography>
+    <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{nombreAeropuerto(aeropuerto)}</Typography>
   </Box>
 );
 
@@ -86,7 +87,7 @@ const Vuelos = () => {
           <TextField label="Aerolínea" placeholder="Ej.: LATAM" value={aerolinea} onChange={(e) => filtro(setAerolinea)(e.target.value)} />
           <TextField select label="Aeropuerto" value={idAeropuerto} onChange={(e) => filtro(setIdAeropuerto)(e.target.value)} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}>
             <MenuItem value="">Todos</MenuItem>
-            {aeropuertos.map((a) => <MenuItem key={a.idAeropuerto} value={String(a.idAeropuerto)}>{a.aeropuerto}</MenuItem>)}
+            {aeropuertos.map((a) => <MenuItem key={a.idAeropuerto} value={String(a.idAeropuerto)}>{etiquetaAeropuerto(a)}</MenuItem>)}
           </TextField>
           <DatePicker label="Desde" format="DD/MM/YYYY" value={desde ? dayjs(desde) : null}
             onChange={(d) => filtro(setDesde)(d && d.isValid() ? d.format('YYYY-MM-DD') : '')}
@@ -127,8 +128,8 @@ const Vuelos = () => {
                         <TableCell sx={{ fontWeight: 700, color: 'primary.main !important' }}>{v.numeroVuelo}</TableCell>
                         <TableCell>{v.aerolinea}</TableCell>
                         <TableCell><ChipTipoVuelo tipo={v.tipoVuelo} /></TableCell>
-                        <TableCell><Aeropuerto nombre={v.aeropuertoOrigen?.aeropuerto} /></TableCell>
-                        <TableCell><Aeropuerto nombre={v.aeropuertoDestino?.aeropuerto} /></TableCell>
+                        <TableCell><Aeropuerto aeropuerto={v.aeropuertoOrigen} /></TableCell>
+                        <TableCell><Aeropuerto aeropuerto={v.aeropuertoDestino} /></TableCell>
                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatFechaHora(v.fecha)}</TableCell>
                         <TableCell><ChipReserva misma={v.mismaReserva} /></TableCell>
                         {isEditor && (
