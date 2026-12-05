@@ -31,7 +31,6 @@ import { useViewContext } from '../../lib/hooks/contextHooks/useViewContext';
 import { IUsuarioResponse } from '../../lib/responses/auth';
 import { IAeropuertoResponse } from '../../lib/responses/catalogos';
 import { mensajeDeError } from '../../lib/utils/errors';
-import { codigoAeropuerto } from '../../lib/utils/viajes';
 
 const Usuarios = () => {
   const { usuarios, isLoading, error, refetch } = useUsuarios();
@@ -85,39 +84,97 @@ const Usuarios = () => {
   );
 };
 
-const FORMATO_AEROPUERTO = /^.+\([A-Z0-9]{3,4}\)\s*$/;
+type DatosAeropuerto = { codigoIATA: string; aeropuerto: string };
+type ErroresAeropuerto = Partial<Record<keyof DatosAeropuerto, string>>;
+
+const VACIO: DatosAeropuerto = { codigoIATA: '', aeropuerto: '' };
+
+/** Normaliza lo que se tipea en el campo de código: solo letras, en mayúsculas, hasta 3 */
+const limpiarCodigo = (valor: string) => valor.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+
+const validarAeropuerto = (d: DatosAeropuerto): ErroresAeropuerto => {
+  const errores: ErroresAeropuerto = {};
+  if (!/^[A-Z]{3}$/.test(d.codigoIATA)) errores.codigoIATA = 'Tienen que ser 3 letras.';
+  if (!d.aeropuerto.trim()) errores.aeropuerto = 'Escribí el nombre del aeropuerto.';
+  return errores;
+};
+
+const CamposAeropuerto = ({
+  datos,
+  errores,
+  onChange,
+  onEnter,
+}: {
+  datos: DatosAeropuerto;
+  errores: ErroresAeropuerto;
+  onChange: (d: DatosAeropuerto) => void;
+  onEnter?: () => void;
+}) => (
+  <>
+    <TextField
+      label="Código IATA"
+      placeholder="Ej.: EZE"
+      value={datos.codigoIATA}
+      onChange={(e) => onChange({ ...datos, codigoIATA: limpiarCodigo(e.target.value) })}
+      onKeyDown={(e) => e.key === 'Enter' && onEnter?.()}
+      error={!!errores.codigoIATA}
+      helperText={errores.codigoIATA ?? '3 letras'}
+      sx={{ width: { sm: 150 }, flexShrink: 0 }}
+    />
+    <TextField
+      label="Nombre del aeropuerto"
+      placeholder="Ej.: Aeropuerto Internacional Ministro Pistarini - Ezeiza Argentina"
+      value={datos.aeropuerto}
+      onChange={(e) => onChange({ ...datos, aeropuerto: e.target.value })}
+      onKeyDown={(e) => e.key === 'Enter' && onEnter?.()}
+      error={!!errores.aeropuerto}
+      helperText={errores.aeropuerto ?? ' '}
+      slotProps={{ htmlInput: { maxLength: 120 } }}
+      sx={{ flex: 1 }}
+    />
+  </>
+);
 
 const Aeropuertos = () => {
   const { notification } = useViewContext();
   const { aeropuertos, isLoading, error, refetch } = useAeropuertos();
   const crear = useCrearAeropuerto();
   const editar = useEditarAeropuerto();
-  const [nuevo, setNuevo] = useState('');
-  const [errorNuevo, setErrorNuevo] = useState<string>();
-  const [corrigiendo, setCorrigiendo] = useState<IAeropuertoResponse | null>(null);
-  const [nombre, setNombre] = useState('');
+  const [nuevo, setNuevo] = useState<DatosAeropuerto>(VACIO);
+  const [erroresNuevo, setErroresNuevo] = useState<ErroresAeropuerto>({});
+  const [editando, setEditando] = useState<IAeropuertoResponse | null>(null);
+  const [datosEdicion, setDatosEdicion] = useState<DatosAeropuerto>(VACIO);
+  const erroresEdicion = validarAeropuerto(datosEdicion);
 
   const agregar = () => {
-    const valor = nuevo.trim();
-    if (!FORMATO_AEROPUERTO.test(valor)) return setErrorNuevo('Escribí el nombre y el código del aeropuerto entre paréntesis.');
-    setErrorNuevo(undefined);
-    crear.mutate(valor, {
-      onSuccess: () => {
-        setNuevo('');
-        notification.show({ content: 'Aeropuerto agregado', severity: 'success' });
-      },
-      onError: (e) => notification.show({ content: mensajeDeError(e), severity: 'error' }),
-    });
-  };
-
-  const guardarNombre = () =>
-    corrigiendo &&
-    editar.mutate(
-      { id: corrigiendo.idAeropuerto, aeropuerto: nombre.trim() },
+    const errores = validarAeropuerto(nuevo);
+    setErroresNuevo(errores);
+    if (Object.keys(errores).length) return;
+    crear.mutate(
+      { codigoIATA: nuevo.codigoIATA, aeropuerto: nuevo.aeropuerto.trim() },
       {
         onSuccess: () => {
-          setCorrigiendo(null);
-          notification.show({ content: 'Nombre corregido', severity: 'success' });
+          setNuevo(VACIO);
+          notification.show({ content: 'Aeropuerto agregado', severity: 'success' });
+        },
+        onError: (e) => notification.show({ content: mensajeDeError(e), severity: 'error' }),
+      },
+    );
+  };
+
+  const abrirEdicion = (a: IAeropuertoResponse) => {
+    setEditando(a);
+    setDatosEdicion({ codigoIATA: a.codigoIATA, aeropuerto: a.aeropuerto });
+  };
+
+  const guardarEdicion = () =>
+    editando &&
+    editar.mutate(
+      { id: editando.idAeropuerto, data: { codigoIATA: datosEdicion.codigoIATA, aeropuerto: datosEdicion.aeropuerto.trim() } },
+      {
+        onSuccess: () => {
+          setEditando(null);
+          notification.show({ content: 'Aeropuerto actualizado', severity: 'success' });
         },
         onError: (e) => notification.show({ content: mensajeDeError(e), severity: 'error' }),
       },
@@ -126,15 +183,16 @@ const Aeropuertos = () => {
   return (
     <Stack gap={3}>
       <Card sx={{ p: 3 }}>
+        <Typography sx={{ fontSize: 14, fontWeight: 600, mb: 2 }}>Nuevo aeropuerto</Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.5} alignItems={{ sm: 'flex-start' }}>
-          <TextField
-            label="Nuevo aeropuerto"
-            placeholder="Ej.: Ministro Pistarini (EZE)"
-            value={nuevo}
-            onChange={(e) => setNuevo(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && agregar()}
-            error={!!errorNuevo}
-            helperText={errorNuevo ?? 'Escribí el nombre y el código del aeropuerto entre paréntesis.'}
+          <CamposAeropuerto
+            datos={nuevo}
+            errores={erroresNuevo}
+            onChange={(d) => {
+              setNuevo(d);
+              setErroresNuevo({});
+            }}
+            onEnter={agregar}
           />
           <Button variant="contained" startIcon={<AddIcon />} onClick={agregar} disabled={crear.isPending} sx={{ height: 48, flexShrink: 0 }}>
             Agregar
@@ -160,11 +218,11 @@ const Aeropuertos = () => {
                 <TableBody>
                   {[...aeropuertos].sort((a, b) => a.aeropuerto.localeCompare(b.aeropuerto)).map((a) => (
                     <TableRow key={a.idAeropuerto}>
-                      <TableCell sx={{ fontWeight: 700, width: 100 }}>{codigoAeropuerto(a.aeropuerto)}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, width: 100 }}>{a.codigoIATA}</TableCell>
                       <TableCell>{a.aeropuerto}</TableCell>
                       <TableCell align="right">
-                        <Button size="small" sx={{ color: 'primary.main' }} onClick={() => { setCorrigiendo(a); setNombre(a.aeropuerto); }}>
-                          Corregir nombre
+                        <Button size="small" startIcon={<EditOutlinedIcon />} sx={{ color: 'primary.main' }} onClick={() => abrirEdicion(a)}>
+                          Editar
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -176,21 +234,21 @@ const Aeropuertos = () => {
         </Card>
       )}
       <DialogoBase
-        open={!!corrigiendo}
-        onClose={() => setCorrigiendo(null)}
-        width={480}
-        title="Corregir nombre del aeropuerto"
+        open={!!editando}
+        onClose={() => setEditando(null)}
+        width={560}
+        title="Editar aeropuerto"
         actions={
           <>
-            <Button variant="outlined" onClick={() => setCorrigiendo(null)}>Cancelar</Button>
-            <Button variant="contained" onClick={guardarNombre} disabled={!FORMATO_AEROPUERTO.test(nombre.trim()) || editar.isPending}>Guardar</Button>
+            <Button variant="outlined" onClick={() => setEditando(null)}>Cancelar</Button>
+            <Button variant="contained" onClick={guardarEdicion} disabled={Object.keys(erroresEdicion).length > 0 || editar.isPending}>Guardar</Button>
           </>
         }
       >
-        <TextField label="Aeropuerto" value={nombre} onChange={(e) => setNombre(e.target.value)}
-          error={!FORMATO_AEROPUERTO.test(nombre.trim())}
-          helperText="Escribí el nombre y el código del aeropuerto entre paréntesis." />
-        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>El cambio se ve en todos los vuelos que usan este aeropuerto.</Typography>
+        <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.5} alignItems={{ sm: 'flex-start' }}>
+          <CamposAeropuerto datos={datosEdicion} errores={erroresEdicion} onChange={setDatosEdicion} />
+        </Stack>
+        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>El cambio se ve en todos los vuelos y viajes que usan este aeropuerto.</Typography>
       </DialogoBase>
     </Stack>
   );

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { AeropuertoDTO } from '../dto/catalogos';
 import {
   IAeropuertoResponse,
   ICiudadResponse,
@@ -17,8 +18,8 @@ export const httpGETTiposProgramas = () => axios.get<ITipoProgramaResponse[]>('/
 
 export const httpGETAeropuertos = () => axios.get<IAeropuertoResponse[]>('/aeropuertos');
 
-export const httpPOSTAeropuerto = (aeropuerto: string) =>
-  axios.post<IAeropuertoResponse>('/aeropuertos', { aeropuerto });
+export const httpPOSTAeropuerto = (data: AeropuertoDTO) =>
+  axios.post<IAeropuertoResponse>('/aeropuertos', data);
 
-export const httpPATCHAeropuerto = (id: number, aeropuerto: string) =>
-  axios.patch<IAeropuertoResponse>(`/aeropuertos/${id}`, { aeropuerto });
+export const httpPATCHAeropuerto = (id: number, data: Partial<AeropuertoDTO>) =>
+  axios.patch<IAeropuertoResponse>(`/aeropuertos/${id}`, data);

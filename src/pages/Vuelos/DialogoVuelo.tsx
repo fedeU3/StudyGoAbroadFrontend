@@ -10,6 +10,7 @@ import { useCrearVuelo, useEditarVuelo } from '../../lib/hooks/useVuelos';
 import { useViewContext } from '../../lib/hooks/contextHooks/useViewContext';
 import { IVueloResponse } from '../../lib/responses/vuelos';
 import { mensajeDeError } from '../../lib/utils/errors';
+import { etiquetaAeropuerto } from '../../lib/utils/viajes';
 
 type Form = {
   numeroVuelo: string;
@@ -82,7 +83,7 @@ const DialogoVuelo = ({ open, onClose, vuelo }: Props) => {
     else crear.mutate(data, opciones);
   };
 
-  const opciones = aeropuertos.map((a) => ({ value: a.idAeropuerto, label: a.aeropuerto }));
+  const opciones = aeropuertos.map((a) => ({ value: a.idAeropuerto, label: etiquetaAeropuerto(a) }));
 
   return (
     <DialogoBase
