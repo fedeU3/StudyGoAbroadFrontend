@@ -3,9 +3,21 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 import reactHooks from 'eslint-plugin-react-hooks';
-import { reactRefresh } from 'eslint-plugin-react-refresh';
+import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default tseslint.config(
+  // Ignorados globales (en flat config tienen que ir en un objeto solo)
+  {
+    ignores: [
+      'dist/',
+      'node_modules/',
+      'coverage/',
+      'cypress/',
+      'cypress.config.ts',
+      'eslint.config.mjs',
+    ],
+  },
+
   // Base JS
   eslint.configs.recommended,
 
@@ -23,7 +35,13 @@ export default tseslint.config(
   },
 
   // React Refresh (preset para Vite)
-  reactRefresh.configs.vite(),
+  reactRefresh.configs.vite,
+  {
+    // Solo afecta al hot reload en desarrollo; igual que la plantilla de Vite, avisa sin bloquear
+    rules: {
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+    },
+  },
 
   // Prettier: apaga reglas que chocan con formateo
   prettier,
@@ -56,6 +74,5 @@ export default tseslint.config(
         },
       ],
     },
-    ignores: ['dist/', 'node_modules/', 'coverage/', '.eslintrc.*', 'eslint.config.mjs'],
   },
 );
