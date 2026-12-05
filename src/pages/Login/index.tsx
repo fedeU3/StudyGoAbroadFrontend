@@ -1,77 +1,121 @@
-import { Alert, Box, Button, Card, CardContent, CircularProgress, TextField, Typography } from '@mui/material';
-import React from 'react';
+import { useState } from 'react';
+import { Alert, Box, Button, Card, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import { useForm } from 'react-hook-form';
+import { AxiosError } from 'axios';
+import logo from '../../assets/logo.png';
 import { useAuthContext } from '../../lib/hooks/contextHooks/useAuthContext';
-import { LogInFormType } from '../../lib/types/forms/LoginForm';
-import { AuthContextType } from '../../contexts/AuthContext';
+import { LoginDTO } from '../../lib/dto/auth';
+import { mensajeDeError } from '../../lib/utils/errors';
+import { colorTokens } from '../../theme';
 
-const getLoginErrorMessage = (error: NonNullable<AuthContextType['loginError']>) => {
-  if (!error.response) return 'No se pudo conectar con el servidor';
-  if (error.response.status === 404) return 'Usuario no encontrado';
-  if (error.response.status === 401) {
-    return error.response.data?.message === 'User is inactive'
-      ? 'El usuario está inactivo'
-      : 'Contraseña incorrecta';
-  }
-  return 'Ocurrió un error al iniciar sesión';
-};
+/** A1 / A2 / M5 */
+const Login = () => {
+  const { login } = useAuthContext();
+  const [verPassword, setVerPassword] = useState(false);
+  const [error, setError] = useState<string>();
+  const {
+    register,
+    handleSubmit,
+    formState: { isSubmitting, errors },
+  } = useForm<LoginDTO>({ defaultValues: { usuario: '', password: '' } });
 
-const Login: React.FC = () => {
-  const { login, isLoggingIn, loginError } = useAuthContext();
-  const { handleSubmit, register } = useForm<LogInFormType>({
-    defaultValues: { usuario: '', password: '' },
-  });
+  const onSubmit = async (data: LoginDTO) => {
+    setError(undefined);
+    try {
+      await login({ usuario: data.usuario.trim(), password: data.password });
+    } catch (e) {
+      const status = (e as AxiosError).response?.status;
+      setError(
+        status === 401
+          ? 'Usuario o contraseña incorrectos. Revisá los datos e intentá de nuevo.'
+          : mensajeDeError(e),
+      );
+    }
+  };
 
   return (
     <Box
       sx={{
         minHeight: '100vh',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        p: '2rem',
-        background: (theme) =>
-          `linear-gradient(to bottom, ${theme.palette.background.default}, ${theme.palette.background.paper})`,
+        display: 'grid',
+        placeItems: 'center',
+        bgcolor: 'background.default',
+        p: { xs: 2, sm: 4 },
       }}
     >
-      <Card sx={{ width: '25rem' }}>
-        <CardContent sx={{ p: 3 }}>
-          <Typography variant="h4" align="center" gutterBottom fontWeight={600}>
-            Ingresar
+      <Card
+        component="form"
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+        sx={{
+          width: '100%',
+          maxWidth: 520,
+          p: { xs: 3, sm: 6 },
+          borderRadius: '12px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 3,
+        }}
+      >
+        <Stack alignItems="center" gap={1}>
+          <Box component="img" src={logo} alt="StudyGoAbroad" sx={{ width: 104, height: 104 }} />
+          <Typography sx={{ fontSize: 26, fontWeight: 700, color: colorTokens.primary.main }}>
+            StudyGoAbroad
           </Typography>
-          <Box
-            component="form"
-            onSubmit={handleSubmit(login)}
-            sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}
-          >
-            <TextField
-              label="Email / Usuario"
-              variant="outlined"
-              fullWidth
-              {...register('usuario', { required: true })}
-            />
-            <TextField
-              label="Contraseña"
-              variant="outlined"
-              type="password"
-              fullWidth
-              {...register('password', { required: true })}
-            />
-            {loginError && (
-              <Alert severity="error">{getLoginErrorMessage(loginError)}</Alert>
-            )}
-            <Button
-              variant="contained"
-              type="submit"
-              fullWidth
-              size="large"
-              disabled={isLoggingIn}
-              startIcon={isLoggingIn ? <CircularProgress size={18} color="inherit" /> : null}
-            >
-              {isLoggingIn ? 'Ingresando...' : 'Ingresar'}
-            </Button>
-          </Box>
-        </CardContent>
+          <Typography sx={{ fontSize: 14, color: 'text.secondary' }}>Sistema de gestión interna</Typography>
+        </Stack>
+
+        <Box>
+          <Typography variant="h1">Ingresar</Typography>
+          <Typography sx={{ fontSize: 16, color: 'text.secondary', mt: 1 }}>
+            Usá tu usuario y contraseña
+          </Typography>
+        </Box>
+
+        {error && <Alert severity="error">{error}</Alert>}
+
+        <TextField
+          label="Usuario"
+          autoComplete="username"
+          autoFocus
+          error={!!errors.usuario}
+          helperText={errors.usuario?.message}
+          sx={{ '& .MuiOutlinedInput-input': { py: '18px' } }}
+          {...register('usuario', { required: 'Ingresá tu usuario.' })}
+        />
+        <TextField
+          label="Contraseña"
+          type={verPassword ? 'text' : 'password'}
+          autoComplete="current-password"
+          error={!!errors.password}
+          helperText={errors.password?.message}
+          sx={{ '& .MuiOutlinedInput-input': { py: '18px' } }}
+          slotProps={{
+            inputLabel: { shrink: true },
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() => setVerPassword((v) => !v)}
+                    edge="end"
+                    aria-label={verPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  >
+                    {verPassword ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            },
+          }}
+          {...register('password', { required: 'Ingresá tu contraseña.' })}
+        />
+        <Button type="submit" variant="contained" size="large" disabled={isSubmitting} sx={{ height: 51 }}>
+          {isSubmitting ? 'Ingresando…' : 'Ingresar'}
+        </Button>
+        <Typography sx={{ fontSize: 14, color: colorTokens.text.muted, textAlign: 'center' }}>
+          ¿Olvidaste la contraseña? Pedile a un usuario Editor que la restablezca.
+        </Typography>
       </Card>
     </Box>
   );
