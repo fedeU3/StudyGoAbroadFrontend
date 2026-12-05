@@ -1,4 +1,4 @@
-# Producción (rama main)
+# Producción (rama main). Es el único ambiente desplegado: development se prueba en local.
 # Deploy manual: fly deploy --config fly.production.toml --remote-only
 app = 'studygoabroad-frontend'
 primary_region = 'iad'

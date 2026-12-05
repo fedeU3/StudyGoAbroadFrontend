@@ -1,6 +1,5 @@
-# Imagen del frontend. La misma Dockerfile sirve para los dos ambientes:
-# lo único que cambia es VITE_SERVICE_URL, que llega como build arg desde
-# fly.development.toml o fly.production.toml.
+# Imagen del frontend (producción en Fly.io).
+# VITE_SERVICE_URL llega como build arg desde fly.production.toml.
 
 # Etapa 1: compilación con Vite
 FROM node:22.20-alpine AS build
