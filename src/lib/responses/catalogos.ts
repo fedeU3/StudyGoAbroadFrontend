@@ -18,6 +18,8 @@ export interface ICiudadResponse {
 export interface IAeropuertoResponse {
   idAeropuerto: number;
   aeropuerto: string;
+  /** 3 letras en mayúsculas, único */
+  codigoIATA: string;
 }
 
 export interface ITipoProgramaResponse {

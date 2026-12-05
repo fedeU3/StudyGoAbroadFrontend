@@ -1,8 +1,14 @@
 // Constantes de negocio que se muestran en la interfaz
 
-/** El Figma muestra todos los montos en dólares estadounidenses */
-export const SIMBOLO_MONEDA = 'US$';
-export const NOMBRE_MONEDA = 'dólares estadounidenses';
+/**
+ * Todos los montos del sistema (programas, cuotas y pagos) están en libras esterlinas,
+ * igual que en el backend (moneda 'GBP'). Usar siempre estas constantes, nunca el símbolo a mano.
+ */
+export const SIMBOLO_MONEDA = '£';
+export const NOMBRE_MONEDA = 'libras esterlinas';
+export const NOMBRE_MONEDA_SINGULAR = 'libra esterlina';
+/** "libra" es femenino: "una libra", "doscientas libras" */
+export const GENERO_MONEDA: 'masculino' | 'femenino' = 'femenino';
 
 /** Datos de la empresa para los comprobantes impresos (completar con los reales) */
 export const EMPRESA = {

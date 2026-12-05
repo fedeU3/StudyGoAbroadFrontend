@@ -1,7 +1,7 @@
 import { Box, Chip, Stack, Typography } from '@mui/material';
 import FlightIcon from '@mui/icons-material/Flight';
 import { IVueloResponse } from '../lib/responses/vuelos';
-import { codigoAeropuerto, nombreAeropuerto } from '../lib/utils/viajes';
+import { codigoIATA, nombreAeropuerto } from '../lib/utils/viajes';
 import { formatFechaHora } from '../lib/utils/format';
 import { colorTokens } from '../theme';
 
@@ -15,11 +15,11 @@ export const TRAMOS = [
 export const Ruta = ({ vuelo }: { vuelo: IVueloResponse }) => (
   <Stack direction="row" alignItems="center" gap={1} sx={{ fontSize: 13 }}>
     <span>
-      <b>{codigoAeropuerto(vuelo.aeropuertoOrigen?.aeropuerto)}</b> {nombreAeropuerto(vuelo.aeropuertoOrigen?.aeropuerto)}
+      <b>{codigoIATA(vuelo.aeropuertoOrigen)}</b> {nombreAeropuerto(vuelo.aeropuertoOrigen)}
     </span>
     <FlightIcon sx={{ fontSize: 14, transform: 'rotate(90deg)', color: colorTokens.text.muted }} />
     <span>
-      <b>{codigoAeropuerto(vuelo.aeropuertoDestino?.aeropuerto)}</b> {nombreAeropuerto(vuelo.aeropuertoDestino?.aeropuerto)}
+      <b>{codigoIATA(vuelo.aeropuertoDestino)}</b> {nombreAeropuerto(vuelo.aeropuertoDestino)}
     </span>
   </Stack>
 );

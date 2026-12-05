@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import dayjs from 'dayjs';
 import DialogoBase from '../DialogoBase';
 import { CampoFecha, CampoSelect, CampoTexto, requerido } from '../form/Campos';
-import { MEDIOS_DE_PAGO } from '../../lib/constants/negocio';
+import { MEDIOS_DE_PAGO, SIMBOLO_MONEDA } from '../../lib/constants/negocio';
 import { useEstadoCuenta } from '../../lib/hooks/useViajes';
 import { useCorregirPago, useRegistrarPago } from '../../lib/hooks/usePagos';
 import { useViewContext } from '../../lib/hooks/contextHooks/useViewContext';
@@ -161,7 +161,7 @@ const DialogoPago = ({ open, onClose, pasajero, viajes, idViajeInicial, pago }: 
             <CampoTexto
               control={control}
               name="montoAbonado"
-              label="Monto abonado (US$)"
+              label={`Monto abonado (${SIMBOLO_MONEDA})`}
               required
               placeholder="0,00"
               slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: 'decimal' } }}

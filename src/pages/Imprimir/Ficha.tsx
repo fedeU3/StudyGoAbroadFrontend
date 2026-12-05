@@ -5,7 +5,7 @@ import { BarraImpresion, Caja, ChipImpreso, Hoja, Membrete, ParDato, Pie, TablaI
 import { usePasajero } from '../../lib/hooks/usePasajeros';
 import { useEstadoCuenta } from '../../lib/hooks/useViajes';
 import { usePagosPasajero } from '../../lib/hooks/usePagos';
-import { TIPOS_AUTORIZACION, TIPOS_CONTACTO, MEDIOS_DE_PAGO } from '../../lib/constants/negocio';
+import { TIPOS_AUTORIZACION, TIPOS_CONTACTO, MEDIOS_DE_PAGO, NOMBRE_MONEDA, SIMBOLO_MONEDA } from '../../lib/constants/negocio';
 import { edad, formatDni, formatFecha, formatMonto, plural } from '../../lib/utils/format';
 import { esTentativa, fechaRegreso } from '../../lib/utils/viajes';
 import { textoMorosidad } from '../../components/Chips';
@@ -159,7 +159,7 @@ const ImprimirFicha = () => {
           </Box>
         )}
 
-        <Pie>Montos en US$. El saldo se calcula como total del programa menos los pagos registrados.</Pie>
+        <Pie>Montos en {NOMBRE_MONEDA} ({SIMBOLO_MONEDA}). El saldo se calcula como total del programa menos los pagos registrados.</Pie>
       </Hoja>
     </>
   );

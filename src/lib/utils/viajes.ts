@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { IAeropuertoResponse } from '../responses/catalogos';
 import { IVueloResponse } from '../responses/vuelos';
 import { ICuotaEstadoCuentaResponse } from '../responses/cuotas';
 import { formatFecha, formatMonto, listaConY, plural } from './format';
@@ -12,15 +13,15 @@ type ViajeConVuelos = {
   programa?: { nombrePrograma: string; duracionPrograma?: number };
 };
 
-/** "(EZE)" → "EZE"; si no hay código, las 3 primeras letras */
-export const codigoAeropuerto = (nombre?: string) => {
-  if (!nombre) return '—';
-  const m = nombre.match(/\(([A-Z0-9]{3,4})\)/);
-  return m ? m[1] : nombre.slice(0, 3).toUpperCase();
-};
+type Aeropuerto = IAeropuertoResponse | null | undefined;
 
-/** "Ministro Pistarini (EZE)" → "Ministro Pistarini" */
-export const nombreAeropuerto = (nombre?: string) => (nombre ? nombre.replace(/\s*\([^)]*\)\s*$/, '') : '—');
+/** Código IATA que guarda el backend ("EZE") */
+export const codigoIATA = (a: Aeropuerto) => a?.codigoIATA || '—';
+
+export const nombreAeropuerto = (a: Aeropuerto) => a?.aeropuerto || '—';
+
+/** Texto para selects: "EZE · Aeropuerto Internacional Ministro Pistarini - Ezeiza Argentina" */
+export const etiquetaAeropuerto = (a: IAeropuertoResponse) => `${codigoIATA(a)} · ${a.aeropuerto}`;
 
 export const esTentativa = (v: ViajeConVuelos) =>
   v.fechaSalidaTentativa ?? !(v.idVueloInternacionalIda ?? v.vueloInternacionalIda);
@@ -45,7 +46,7 @@ export const duracionDias = (v: ViajeConVuelos) => {
 
 /** Texto del vuelo para selects: "LA8070 · LATAM · EZE → DUB" */
 export const etiquetaVuelo = (v: IVueloResponse) =>
-  `${v.numeroVuelo} · ${v.aerolinea} · ${codigoAeropuerto(v.aeropuertoOrigen?.aeropuerto)} → ${codigoAeropuerto(v.aeropuertoDestino?.aeropuerto)}`;
+  `${v.numeroVuelo} · ${v.aerolinea} · ${codigoIATA(v.aeropuertoOrigen)} → ${codigoIATA(v.aeropuertoDestino)}`;
 
 /**
  * Reparte un monto sobre las cuotas con saldo, de la más vieja a la más nueva

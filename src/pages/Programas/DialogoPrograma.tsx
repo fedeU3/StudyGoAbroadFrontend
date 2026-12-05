@@ -9,6 +9,7 @@ import { useViewContext } from '../../lib/hooks/contextHooks/useViewContext';
 import { IProgramaResponse } from '../../lib/responses/programas';
 import { esMontoValido, montoAInput, montoAString } from '../../lib/utils/format';
 import { mensajeDeError } from '../../lib/utils/errors';
+import { SIMBOLO_MONEDA } from '../../lib/constants/negocio';
 
 type Form = {
   nombrePrograma: string;
@@ -106,7 +107,7 @@ const DialogoPrograma = ({ open, onClose, programa }: Props) => {
         <CampoAutocomplete control={control} name="idPaisExcursion" label="País de excursión" required placeholder="Elegí el país" opciones={opcionesPaises} rules={{ required: requerido }} />
         <CampoTexto control={control} name="duracionPrograma" label="Duración (días)" required type="number"
           rules={{ required: requerido, validate: (v) => Number(v) >= 1 || 'Tiene que ser al menos 1 día.' }} />
-        <CampoTexto control={control} name="montoTotalViaje" label="Monto total (US$)" required
+        <CampoTexto control={control} name="montoTotalViaje" label={`Monto total (${SIMBOLO_MONEDA})`} required
           helperText="Es el total del viaje; las cuotas se registran en Pagos."
           slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: 'decimal' } }}
           rules={{ required: requerido, validate: (v) => esMontoValido(String(v)) || 'Ingresá un monto mayor a cero.' }} />

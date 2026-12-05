@@ -8,7 +8,7 @@ import { useViaje } from '../../lib/hooks/useViajes';
 import { usePasajerosDetalle } from '../../lib/hooks/usePasajeros';
 import { TIPOS_AUTORIZACION, TIPOS_CONTACTO } from '../../lib/constants/negocio';
 import { formatDni, formatFecha, formatFechaHora, plural } from '../../lib/utils/format';
-import { codigoAeropuerto, esTentativa, fechaRegreso } from '../../lib/utils/viajes';
+import { codigoIATA, esTentativa, fechaRegreso } from '../../lib/utils/viajes';
 import { colorTokens } from '../../theme';
 
 const hecho = (v: boolean) => (v ? 'Sí' : 'No');
@@ -95,7 +95,7 @@ const ImprimirViaje = () => {
                   t.label,
                   <b key="n">{v.numeroVuelo}</b>,
                   v.aerolinea,
-                  `${codigoAeropuerto(v.aeropuertoOrigen?.aeropuerto)} → ${codigoAeropuerto(v.aeropuertoDestino?.aeropuerto)}`,
+                  `${codigoIATA(v.aeropuertoOrigen)} → ${codigoIATA(v.aeropuertoDestino)}`,
                   formatFechaHora(v.fecha),
                   v.mismaReserva ? 'Sí' : 'No',
                 ];
