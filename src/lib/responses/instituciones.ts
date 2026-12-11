@@ -12,6 +12,8 @@ export interface IInstitucionResponse {
   direccion: string | null;
   email: string | null;
   telefono: string | null;
+  /** XX-XXXXXXXX-X, opcional */
+  cuit: string | null;
   estado: Estado;
 }
 

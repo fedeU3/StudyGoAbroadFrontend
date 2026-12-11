@@ -117,6 +117,7 @@ const Instituciones = () => {
                     <TableRow key={i.idInstitucion} hover sx={{ cursor: 'pointer', opacity: i.estado === 'B' ? 0.6 : 1 }} onClick={() => navigate(rutaInstitucion(i.idInstitucion))}>
                       <TableCell>
                         <Typography sx={{ fontSize: 14, fontWeight: 600 }}>{i.institucion}</Typography>
+                        {i.cuit && <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>CUIT {i.cuit}</Typography>}
                         {i.estado === 'B' && <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>Dada de baja</Typography>}
                       </TableCell>
                       <TableCell>{paises.find((p) => p.idPais === i.idPais)?.pais ?? '—'}</TableCell>

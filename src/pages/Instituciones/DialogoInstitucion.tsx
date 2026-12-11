@@ -8,12 +8,14 @@ import { useCrearInstitucion, useEditarInstitucion } from '../../lib/hooks/useIn
 import { useViewContext } from '../../lib/hooks/contextHooks/useViewContext';
 import { IInstitucionResponse } from '../../lib/responses/instituciones';
 import { mensajeDeError } from '../../lib/utils/errors';
+import { esCuitValido, formatearCuit } from '../../lib/utils/cuit';
 
 type Form = {
   institucion: string;
   idPais: number | string;
   idProvincia: number | string;
   idCiudad: number | string;
+  cuit: string;
   personaContacto: string;
   direccion: string;
   email: string;
@@ -21,7 +23,10 @@ type Form = {
 };
 type Props = { open: boolean; onClose: () => void; institucion?: IInstitucionResponse | null };
 
-const VACIO: Form = { institucion: '', idPais: '', idProvincia: '', idCiudad: '', personaContacto: '', direccion: '', email: '', telefono: '' };
+const VACIO: Form = { institucion: '', idPais: '', idProvincia: '', idCiudad: '', cuit: '', personaContacto: '', direccion: '', email: '', telefono: '' };
+
+const validarCuit = (valor: string | number) =>
+  !String(valor).trim() || esCuitValido(String(valor)) || 'CUIT inválido: revisá los 11 números (formato XX-XXXXXXXX-X).';
 
 // Mismas reglas que el backend; los campos de contacto son opcionales (pattern no valida vacíos)
 const EMAIL = { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'El email no es válido.' };
@@ -54,6 +59,7 @@ const DialogoInstitucion = ({ open, onClose, institucion }: Props) => {
             idPais: institucion.idPais,
             idProvincia: institucion.idProvincia,
             idCiudad: institucion.idCiudad,
+            cuit: institucion.cuit ?? '',
             personaContacto: institucion.personaContacto ?? '',
             direccion: institucion.direccion ?? '',
             email: institucion.email ?? '',
@@ -78,6 +84,7 @@ const DialogoInstitucion = ({ open, onClose, institucion }: Props) => {
       idPais: Number(f.idPais),
       idProvincia: Number(f.idProvincia),
       idCiudad: Number(f.idCiudad),
+      cuit: opcional(formatearCuit(f.cuit)),
       personaContacto: opcional(f.personaContacto),
       direccion: opcional(f.direccion),
       email: opcional(f.email),
@@ -110,8 +117,12 @@ const DialogoInstitucion = ({ open, onClose, institucion }: Props) => {
     >
       <CampoTexto control={control} name="institucion" label="Nombre" required helperText="Hasta 100 caracteres."
         rules={{ required: requerido, maxLength: { value: 100, message: 'Hasta 100 caracteres.' } }} />
-      <CampoAutocomplete control={control} name="idPais" label="País" required placeholder="Elegí el país"
-        opciones={paises.map((p) => ({ value: p.idPais, label: p.pais }))} rules={{ required: requerido }} />
+      <Box sx={{ display: 'grid', gap: 2.5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+        <CampoAutocomplete control={control} name="idPais" label="País" required placeholder="Elegí el país"
+          opciones={paises.map((p) => ({ value: p.idPais, label: p.pais }))} rules={{ required: requerido }} />
+        <CampoTexto control={control} name="cuit" label="CUIT (opcional)" placeholder="Ej.: 30-71234567-1"
+          helperText="Con o sin guiones." rules={{ validate: validarCuit }} />
+      </Box>
       <Box sx={{ display: 'grid', gap: 2.5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
         <CampoAutocomplete control={control} name="idProvincia" label="Provincia" required placeholder="Elegí la provincia"
           opciones={provincias.map((p) => ({ value: p.idProvincia, label: p.provincia }))} rules={{ required: requerido }}
