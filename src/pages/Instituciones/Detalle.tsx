@@ -47,6 +47,7 @@ const DetalleInstitucion = () => {
         </Stack>
         <Divider sx={{ my: 3 }} />
         <GrillaDatos columnas={4}>
+          <Dato label="CUIT">{institucion.cuit}</Dato>
           <Dato label="Persona de contacto">{institucion.personaContacto}</Dato>
           <Dato label="Dirección">{institucion.direccion}</Dato>
           <Dato label="Email">
