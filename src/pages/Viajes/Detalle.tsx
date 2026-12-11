@@ -17,6 +17,7 @@ import LuggageOutlinedIcon from '@mui/icons-material/LuggageOutlined';
 import PrintOutlinedIcon from '@mui/icons-material/PrintOutlined';
 import AddIcon from '@mui/icons-material/Add';
 import FlightOutlinedIcon from '@mui/icons-material/FlightOutlined';
+import HotelOutlinedIcon from '@mui/icons-material/HotelOutlined';
 import { useNavigate, useParams } from 'react-router';
 import EncabezadoPagina from '../../components/EncabezadoPagina';
 import Tarjeta from '../../components/Tarjeta';
@@ -122,6 +123,15 @@ const DetalleViaje = () => {
               </Typography>
             </Box>
           </Box>
+        )}
+        {viaje.alojamientoEntreVuelos && (
+          <Stack direction="row" alignItems="center" gap={1.25} sx={{ pt: 1.5, borderTop: '1px solid', borderColor: colorTokens.page.borderLight }}>
+            <HotelOutlinedIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
+            <Typography sx={{ fontSize: 14 }}>
+              <Box component="span" sx={{ color: 'text.secondary' }}>Alojamiento entre vuelos:</Box>{' '}
+              <b>{viaje.alojamientoEntreVuelos}</b>
+            </Typography>
+          </Stack>
         )}
       </Tarjeta>
 
