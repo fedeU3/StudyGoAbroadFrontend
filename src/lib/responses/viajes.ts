@@ -13,6 +13,8 @@ export interface IViajeResponse {
   idVueloInternacionalVuelta: number | null;
   idVueloNacionalIda: number | null;
   idVueloNacionalVuelta: number | null;
+  /** Nombre del alojamiento entre vuelos, si lo hay */
+  alojamientoEntreVuelos: string | null;
   cantidadPasajeros: number;
   programa?: IProgramaDetalleResponse;
   vueloInternacionalIda?: IVueloResponse | null;

@@ -5,6 +5,8 @@ export interface CreateViajeDTO {
   idVueloInternacionalVuelta?: number | null;
   idVueloNacionalIda?: number | null;
   idVueloNacionalVuelta?: number | null;
+  /** Opcional. Un texto vacío o null queda sin alojamiento */
+  alojamientoEntreVuelos?: string | null;
   idsPasajeros?: number[];
 }
 
@@ -14,6 +16,8 @@ export interface UpdateViajeDTO {
   idVueloInternacionalVuelta?: number | null;
   idVueloNacionalIda?: number | null;
   idVueloNacionalVuelta?: number | null;
+  /** Sin enviar no cambia; null o "" lo borra */
+  alojamientoEntreVuelos?: string | null;
 }
 
 export interface ViajesQuery {

@@ -1,14 +1,36 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
-import { CreatePagoDTO, UpdatePagoDTO } from '../dto/pagos';
-import { IPagosPasajeroResponse, IReciboResponse } from '../responses/pagos';
+import { CreatePagoDTO, PagosQuery, UpdatePagoDTO } from '../dto/pagos';
+import { IPagosPaginadosResponse, IPagosPasajeroResponse, IReciboResponse } from '../responses/pagos';
 import {
+  httpGETPagos,
   httpGETPagosPasajero,
   httpGETRecibo,
   httpPATCHPago,
   httpPOSTPago,
 } from '../services/pagos';
 import { useMutacion } from './useMutacion';
+
+/** Listado general de pagos, con filtros y paginado */
+export const usePagos = (params: PagosQuery = {}) => {
+  const { data, isLoading, isFetching, error, refetch } = useQuery<
+    AxiosResponse<IPagosPaginadosResponse>,
+    AxiosError
+  >({
+    queryKey: ['pagos', 'listado', params],
+    queryFn: () => httpGETPagos(params),
+    placeholderData: keepPreviousData,
+  });
+  return {
+    pagos: data?.data.items ?? [],
+    total: data?.data.total ?? 0,
+    totalCobrado: data?.data.totalCobrado ?? '0',
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  };
+};
 
 export const usePagosPasajero = (idPasajero?: number) => {
   const { data, isLoading, error, refetch } = useQuery<

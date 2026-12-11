@@ -10,6 +10,8 @@ export interface InstitucionDTO {
   direccion?: string | null;
   email?: string | null;
   telefono?: string | null;
+  /** XX-XXXXXXXX-X. null borra el dato */
+  cuit?: string | null;
 }
 
 export type UpdateInstitucionDTO = Partial<InstitucionDTO> & { estado?: Estado };
