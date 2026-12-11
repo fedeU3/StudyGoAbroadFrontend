@@ -101,6 +101,11 @@ const ImprimirViaje = () => {
                 ];
               })}
             />
+            {viaje.alojamientoEntreVuelos && (
+              <Typography sx={{ mt: 0.75 }}>
+                <b>Alojamiento entre vuelos:</b> {viaje.alojamientoEntreVuelos}
+              </Typography>
+            )}
           </Box>
         )}
         <Box sx={{ fontSize: visibles.length > 7 ? 8 : 9 }}>

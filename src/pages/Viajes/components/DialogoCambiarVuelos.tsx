@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button, Typography } from '@mui/material';
+import { Alert, Button, TextField, Typography } from '@mui/material';
 import dayjs from 'dayjs';
 import DialogoBase from '../../../components/DialogoBase';
 import SelectorVuelo, { validarTramos } from '../../../components/SelectorVuelo';
@@ -34,6 +34,7 @@ const DialogoCambiarVuelos = ({ open, onClose, viaje }: Props) => {
     vueloNacionalIda: null,
     vueloNacionalVuelta: null,
   });
+  const [alojamiento, setAlojamiento] = useState('');
   const [intentado, setIntentado] = useState(false);
 
   useEffect(() => {
@@ -45,6 +46,7 @@ const DialogoCambiarVuelos = ({ open, onClose, viaje }: Props) => {
       vueloNacionalIda: viaje.vueloNacionalIda ?? null,
       vueloNacionalVuelta: viaje.vueloNacionalVuelta ?? null,
     });
+    setAlojamiento(viaje.alojamientoEntreVuelos ?? '');
   }, [open, viaje]);
 
   const errores = validarTramos(vuelos);
@@ -60,6 +62,7 @@ const DialogoCambiarVuelos = ({ open, onClose, viaje }: Props) => {
           idVueloInternacionalVuelta: vuelos.vueloInternacionalVuelta?.idVuelo ?? null,
           idVueloNacionalIda: vuelos.vueloNacionalIda?.idVuelo ?? null,
           idVueloNacionalVuelta: vuelos.vueloNacionalVuelta?.idVuelo ?? null,
+          alojamientoEntreVuelos: alojamiento.trim() || null,
         },
       },
       {
@@ -104,6 +107,14 @@ const DialogoCambiarVuelos = ({ open, onClose, viaje }: Props) => {
       <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
         Cada vuelta tiene que ser posterior a su ida. Al cargar el vuelo internacional de ida, la fecha de salida del viaje pasa a ser la de ese vuelo.
       </Typography>
+      <TextField
+        label="Alojamiento entre vuelos (opcional)"
+        placeholder="Ej. Hotel Ezeiza"
+        value={alojamiento}
+        onChange={(e) => setAlojamiento(e.target.value)}
+        helperText="Dejalo vacío si el grupo no se aloja entre vuelos."
+        slotProps={{ inputLabel: { shrink: true }, htmlInput: { maxLength: 150 } }}
+      />
     </DialogoBase>
   );
 };

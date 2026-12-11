@@ -96,6 +96,7 @@ const NuevoViaje = () => {
   const [tipo, setTipo] = useState('');
   const [fechaSalida, setFechaSalida] = useState<string>('');
   const [vuelos, setVuelos] = useState<Vuelos>(SIN_VUELOS);
+  const [alojamiento, setAlojamiento] = useState('');
   const [elegidos, setElegidos] = useState<Map<number, IPasajeroResponse>>(new Map());
   const [busqueda, setBusqueda] = useState('');
   const [errorPaso, setErrorPaso] = useState<string>();
@@ -140,6 +141,7 @@ const NuevoViaje = () => {
         idVueloInternacionalVuelta: vuelos.vueloInternacionalVuelta?.idVuelo ?? null,
         idVueloNacionalIda: vuelos.vueloNacionalIda?.idVuelo ?? null,
         idVueloNacionalVuelta: vuelos.vueloNacionalVuelta?.idVuelo ?? null,
+        alojamientoEntreVuelos: alojamiento.trim() || null,
         idsPasajeros: [...elegidos.keys()],
       },
       {
@@ -284,6 +286,14 @@ const NuevoViaje = () => {
               <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
                 Cada vuelta tiene que ser posterior a su ida. Cada selector muestra solo vuelos del tipo que corresponde.
               </Typography>
+              <TextField
+                label="Alojamiento entre vuelos (opcional)"
+                placeholder="Ej. Hotel Ezeiza"
+                value={alojamiento}
+                onChange={(e) => setAlojamiento(e.target.value)}
+                helperText="Si el grupo pasa una noche entre vuelos (por ejemplo, entre el nacional y el internacional), anotá dónde."
+                slotProps={{ inputLabel: { shrink: true }, htmlInput: { maxLength: 150 } }}
+              />
             </>
           )}
 
@@ -377,6 +387,11 @@ const NuevoViaje = () => {
                       </TableBody>
                     </Table>
                   </TableContainer>
+                )}
+                {alojamiento.trim() && (
+                  <Typography sx={{ fontSize: 14, mt: 1.5 }}>
+                    <b>Alojamiento entre vuelos:</b> {alojamiento.trim()}
+                  </Typography>
                 )}
               </Box>
               <Box>
