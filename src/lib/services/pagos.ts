@@ -1,6 +1,14 @@
 import axios from 'axios';
-import { CreatePagoDTO, UpdatePagoDTO } from '../dto/pagos';
-import { IPagoResponse, IPagosPasajeroResponse, IReciboResponse } from '../responses/pagos';
+import { CreatePagoDTO, PagosQuery, UpdatePagoDTO } from '../dto/pagos';
+import {
+  IPagoResponse,
+  IPagosPaginadosResponse,
+  IPagosPasajeroResponse,
+  IReciboResponse,
+} from '../responses/pagos';
+
+export const httpGETPagos = (params: PagosQuery) =>
+  axios.get<IPagosPaginadosResponse>('/pagos', { params });
 
 export const httpGETPagosPasajero = (idPasajero: number) =>
   axios.get<IPagosPasajeroResponse>(`/pasajeros/${idPasajero}/pagos`);
